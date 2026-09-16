@@ -146,71 +146,63 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	turrets.Cut()
 	traders.Cut()
 	trader = null
+	loaded = FALSE
+	QDEL_NULL(reservation)
+	QDEL_NULL(outpost_template)
 	return ..()
 
 /obj/structure/overmap/trader_outpost/examine(mob/user)
 	. = ..()
 	. += span_notice("All vessels welcome. Vouchers and credits honored. Violence is bad for business.")
 
+/obj/structure/overmap/trader_outpost/start_level_load(mob/user, obj/structure/overmap/ship/waiting_ship)
+	INVOKE_ASYNC(src, PROC_REF(load_level))
+
+/obj/structure/overmap/trader_outpost/is_loading()
+	return loading
+
+/obj/structure/overmap/trader_outpost/is_loaded()
+	return loaded
+
 /**
  * Loads the outpost interior into a turf reservation (same approach as space ruins),
  * but permanently, outposts never unload.
  */
 /obj/structure/overmap/trader_outpost/proc/load_level()
-	if(reservation || loading)
-		return
+	if(loaded || loading)
+		return loaded
 	loading = TRUE
-
-	if(!outpost_template)
-		outpost_template = new template_type
-
-	if(!outpost_template.width || !outpost_template.height)
-		log_mapping("TRADER OUTPOST: Template '[outpost_template.name]' has no dimensions, cannot load.")
-		loading = FALSE
-		return
-
-	// Ships dock in per-ship hangar berths (outpost_hangar.dm), so the
-	// reservation only needs to fit the interior itself. Берется ровно один
-	// reservation: прежний код брал два, и первый утекал навсегда, потому что
-	// поле перезаписывалось вторым.
-	// SOL-EDIT START
-	reservation = SSmapping.request_turf_block_reservation(
-		outpost_template.width,
-		outpost_template.height,
-		1,
-		requester = "trader outpost '[name]' concourse"
-	)
-	if(!reservation)
-		loading = FALSE
-		return
-
-	template_bottom_left = reservation.bottom_left_turfs[1]
-
 	var/load_success = FALSE
 	try
-		if(outpost_template.load(template_bottom_left))
-			load_success = TRUE
+		if(!outpost_template)
+			outpost_template = new template_type
+		if(!outpost_template.width || !outpost_template.height)
+			log_mapping("TRADER OUTPOST: Template '[outpost_template.name]' has no dimensions, cannot load.")
+		else
+			// SOL-EDIT: exactly one reservation; retain its diagnostic requester label.
+			// Ships dock in separate per-ship hangar reservations.
+			reservation = SSmapping.request_turf_block_reservation(
+				outpost_template.width,
+				outpost_template.height,
+				1,
+				requester = "trader outpost '[name]' concourse"
+			)
+			if(reservation)
+				template_bottom_left = reservation.bottom_left_turfs[1]
+				if(outpost_template.load(template_bottom_left))
+					link_interior_machinery()
+					// SOL-EDIT: create the ghost orbit anchor only after successful loading.
+					setup_orbit_token()
+					load_success = TRUE
 	catch(var/exception/e)
-		log_mapping("TRADER OUTPOST: Failed to load '[outpost_template.name]': [e]")
-		load_success = FALSE
-
-	// SOL-EDIT END
-
+		log_mapping("TRADER OUTPOST: Failed to load '[name]': [e]")
 	if(!load_success)
-		qdel(reservation)
-		reservation = null
+		QDEL_NULL(reservation)
 		template_bottom_left = null
-		loading = FALSE
-		return
-
-	link_interior_machinery()
-
-	loaded = TRUE
+	loaded = load_success
 	loading = FALSE
-	// Ghost orbit anchor, once there is a floor to drop it on (outpost_orbit.dm)
-	// SOL-EDIT START
-	setup_orbit_token()
-	// SOL-EDIT END
+	SEND_SIGNAL(src, COMSIG_VOIDCREW_SITE_LOAD_FINISHED, loaded)
+	return loaded
 
 /**
  * Finds the outpost machinery the template spawned and links it to this outpost.
@@ -319,7 +311,7 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	if(acting.is_interdicted)
 		to_chat(user, span_warning("Cannot dock while interdicted!"))
 		return
-	if(concerned)
+	if(concerned || admin_operation || loading)
 		to_chat(user, span_notice("Too much traffic, try again later!"))
 		return
 	concerned = TRUE
