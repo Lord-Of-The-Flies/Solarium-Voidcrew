@@ -17,7 +17,17 @@
      ],
      "height": 3,
      "png": "squab_security_gear_room_cheap_frigate.png",
-     "src_md5": "238afbbd67fb29618fcd22d94290d29a",
+     "src_md5": "45d1b5190db14f8b2c7099c4bc1187b9",
+     "width": 4
+    },
+    "standard": {
+     "connector": [
+      1,
+      1
+     ],
+     "height": 3,
+     "png": "squab_security_gear_room_standard.png",
+     "src_md5": "af6c9de2423d1f00590d9868b77179ed",
      "width": 4
     },
     "the_patrolboat": {
@@ -27,7 +37,7 @@
      ],
      "height": 3,
      "png": "squab_security_gear_room_the_patrolboat.png",
-     "src_md5": "c82ac4ebf7c1f9c8d4dc36769b1fcbe5",
+     "src_md5": "d947b6c2f4e6e4bc0519c8f50cd9fca1",
      "width": 4
     }
    },

@@ -17,7 +17,17 @@
      ],
      "height": 3,
      "png": "squab_mining_gear_cheap_frigate.png",
-     "src_md5": "28b846891380d79a3fe213e3afbcc633",
+     "src_md5": "9edf4f37714898297266d20a308dcf87",
+     "width": 4
+    },
+    "standard": {
+     "connector": [
+      1,
+      1
+     ],
+     "height": 3,
+     "png": "squab_mining_gear_standard.png",
+     "src_md5": "79ab82de78775b06ed646b2904fa54e5",
      "width": 4
     },
     "the_patrolboat": {
@@ -27,7 +37,7 @@
      ],
      "height": 3,
      "png": "squab_mining_gear_the_patrolboat.png",
-     "src_md5": "7929ea0290c4f796121f959a5ee11837",
+     "src_md5": "9cb7733c8f9ec66cb1e780a071399058",
      "width": 4
     }
    },
