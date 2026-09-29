@@ -6700,6 +6700,7 @@
 #include "voidcrew\_DEFINES\loot.dm"
 #include "voidcrew\_DEFINES\maps.dm"
 #include "voidcrew\_DEFINES\maths.dm"
+#include "voidcrew\_DEFINES\metrics.dm"
 #ifdef ASTRAMILITARUM
 #include "Astramilitarum\translations\voidcrew\_DEFINES\missions.dm"
 #else
@@ -6887,6 +6888,13 @@
 #include "voidcrew\mapping\shuttles\syndicate\geneva.dm"
 #include "voidcrew\mapping\shuttles\syndicate\hyena.dm"
 #include "voidcrew\mapping\spawners\nanites.dm"
+#include "voidcrew\modules\metrics\combat_metrics.dm"
+#include "voidcrew\modules\metrics\economy_metrics.dm"
+#include "voidcrew\modules\metrics\metrics_helpers.dm"
+#include "voidcrew\modules\metrics\metrics_subsystem.dm"
+#include "voidcrew\modules\metrics\mission_metrics.dm"
+#include "voidcrew\modules\metrics\research_metrics.dm"
+#include "voidcrew\modules\metrics\ship_metrics.dm"
 #include "voidcrew\modules\throwing\diagnostics.dm"
 #include "voidcrew\modules\admin\feature_testing.dm"
 #include "voidcrew\modules\admin\overmap_management.dm"
