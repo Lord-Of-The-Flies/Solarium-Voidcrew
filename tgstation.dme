@@ -7203,6 +7203,7 @@
 #include "voidcrew\modules\mining\lavaland\edits\machine_redemption.dm"
 #include "voidcrew\modules\mining\lavaland\edits\mining_order.dm"
 #include "voidcrew\modules\mining\lavaland\edits\necropolis_chests.dm"
+#include "voidcrew\modules\mining\ore_redemption.dm"
 #ifdef ASTRAMILITARUM
 #include "Astramilitarum\translations\voidcrew\modules\missions\_missions.dm"
 #else
