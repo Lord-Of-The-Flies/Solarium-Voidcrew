@@ -30,19 +30,17 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 /datum/map_template/trader_outpost
 	name = "Trader Outpost"
 
-// SOL-EDIT START - карты аванпостов переехали в подмодуль Horusheresy
 /datum/map_template/trader_outpost/black_market
 	name = "Trader Outpost - Undertow Exchange"
-	mappath = "Horusheresy/_maps/tradeposts/trader_outpost_black_market.dmm"
+	mappath = "voidcrew/_maps/map_files/outposts/trader_outpost_black_market.dmm"
 
 /datum/map_template/trader_outpost/outfitter
 	name = "Trader Outpost - Quartermain Depot"
-	mappath = "Horusheresy/_maps/tradeposts/trader_outpost_outfitter.dmm"
+	mappath = "voidcrew/_maps/map_files/outposts/trader_outpost_outfitter.dmm"
 
 /datum/map_template/trader_outpost/general
 	name = "Trader Outpost - Waystation Halcyon"
-	mappath = "Horusheresy/_maps/tradeposts/trader_outpost_general.dmm"
-// SOL-EDIT END
+	mappath = "voidcrew/_maps/map_files/outposts/trader_outpost_general.dmm"
 
 /obj/structure/overmap/trader_outpost
 	name = "trader outpost"
@@ -71,7 +69,6 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	var/loading = FALSE
 	// Berth/elevator host vars (berths, lobby_alcove_turfs, lobby_panels,
 	// template_bottom_left) live on /obj/structure/overmap, see _overmap.dm.
-	// orbit_token, the ghost orbit anchor, lives in outpost_orbit.dm. // SOL-EDIT
 	/// Ships under trade embargo: ship -> world.time the embargo ends
 	var/list/embargoed_ships = list()
 	/// Minds that committed violence here: mind -> world.time the mark lapses (turret targets, refused service)
@@ -179,20 +176,12 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 		if(!outpost_template.width || !outpost_template.height)
 			log_mapping("TRADER OUTPOST: Template '[outpost_template.name]' has no dimensions, cannot load.")
 		else
-			// SOL-EDIT: exactly one reservation; retain its diagnostic requester label.
-			// Ships dock in separate per-ship hangar reservations.
-			reservation = SSmapping.request_turf_block_reservation(
-				outpost_template.width,
-				outpost_template.height,
-				1,
-				requester = "trader outpost '[name]' concourse"
-			)
+			// Ships use separate hangar reservations; this block is only the concourse.
+			reservation = SSmapping.request_turf_block_reservation(outpost_template.width, outpost_template.height, 1, requester = "trader outpost '[name]' concourse")
 			if(reservation)
 				template_bottom_left = reservation.bottom_left_turfs[1]
 				if(outpost_template.load(template_bottom_left))
 					link_interior_machinery()
-					// SOL-EDIT: create the ghost orbit anchor only after successful loading.
-					setup_orbit_token()
 					load_success = TRUE
 	catch(var/exception/e)
 		log_mapping("TRADER OUTPOST: Failed to load '[name]': [e]")
@@ -200,6 +189,9 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 		QDEL_NULL(reservation)
 		template_bottom_left = null
 	loaded = load_success
+	// Outside the try: a runtime there unwinds the whole load (outpost_network.dm)
+	if(loaded)
+		spawn_network_pad()
 	loading = FALSE
 	SEND_SIGNAL(src, COMSIG_VOIDCREW_SITE_LOAD_FINISHED, loaded)
 	return loaded
@@ -391,6 +383,8 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	// Open storefront UIs are looking at a stale catalog now; refresh them
 	for(var/mob/living/basic/outpost_trader/npc as anything in traders)
 		npc.shop_ui?.update_static_data_for_all_viewers()
+	// World population (voidcrew/modules/ambient_npcs): the dock workers unload it
+	SEND_SIGNAL(src, COMSIG_TRADER_OUTPOST_CONVOY)
 
 // ===== EMBARGO / AGGRESSION =====
 
@@ -430,6 +424,9 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 /obj/structure/overmap/trader_outpost/register_aggression(mob/living/offender)
 	if(!istype(offender) || !offender.mind)
 		return
+	if(bounty_kingpin_excuses_aggression(src, offender)) return // BOUNTY P9 (kingpin): no property strikes for hunters in his shootout; PvP still counts
+	// World population (voidcrew/modules/ambient_npcs): bystanders near the fight duck and leave
+	SEND_SIGNAL(src, COMSIG_TRADER_OUTPOST_VIOLENCE, offender)
 	if(is_marked_aggressor(offender.mind))
 		return
 
@@ -541,15 +538,8 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 			&& T.y >= bottom_left.y && T.y < bottom_left.y + outpost.outpost_template.height)
 			return outpost
 		for(var/datum/outpost_berth/berth as anything in outpost.berths)
-			var/turf/hangar_bottom_left = berth?.hangar_bottom_left
-			var/datum/turf_reservation/reservation = berth?.reservation
-			if(!hangar_bottom_left || !reservation || hangar_bottom_left.z != T.z)
-				continue
-			if(T.x < hangar_bottom_left.x || T.x >= hangar_bottom_left.x + reservation.width)
-				continue
-			if(T.y < hangar_bottom_left.y || T.y >= hangar_bottom_left.y + reservation.height)
-				continue
-			return outpost
+			if(berth?.contains_turf(T))
+				return outpost
 	return null
 
 // ===== ZONE VARIANTS =====
