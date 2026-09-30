@@ -15,6 +15,7 @@ import {
   Tabs,
   TextArea,
 } from 'tgui-core/components';
+import { formatMoney } from 'tgui-core/format';
 import type { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from 'tgui/backend';
@@ -114,7 +115,38 @@ type Data = {
   has_claimed_player_bounty: BooleanLike;
   ship_balance: number;
   refresh_cooldown_remaining: number;
+  // Wanted criminals (voidcrew/modules/bounties/bounty_board.dm)
   outpost_adverts: OutpostAdvert[];
+  wanted?: WantedEntry[];
+  // Static data: record id -> base64 mugshot, never sent in the live data
+  wanted_mugshots?: Record<string, string>;
+};
+
+/** One wanted criminal on the board: a public bounty or this ship's private offer. */
+type WantedEntry = {
+  ref: string;
+  name?: string;
+  alias?: string | null;
+  species?: string;
+  sex?: string;
+  tier?: number;
+  // "Разыскивается живым", "Wanted dead or alive" or "Wanted dead"
+  terms?: string;
+  crime?: string | null;
+  place?: string;
+  zone?: string;
+  zone_color?: string;
+  mugshot_id?: string | null;
+  value?: number;
+  vouchers?: number;
+  time_left?: number;
+  private?: BooleanLike;
+  hunting_by_us?: BooleanLike;
+  hunt_refusal?: string | null;
+  // The mugshot is how they looked before (a trader-outpost fugitive)
+  photo_old?: BooleanLike;
+  can_turn_in?: BooleanLike;
+  turn_in_refusal?: string | null;
 };
 
 type OutpostAdvert = {
@@ -142,11 +174,51 @@ export const MissionBoard = () => {
   );
 };
 
+/** One card in a list */
+type ListItem = {
+  key: string;
+  node: ReactNode;
+};
+
+/** A fixed hash of a card's key (FNV-1a, then mixed: refs that differ in one digit land far apart) */
+const shuffleHash = (key: string) => {
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i++) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b);
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 0xc2b2ae35);
+  hash ^= hash >>> 16;
+  return hash >>> 0;
+};
+
+/** Spreads every kind of card evenly down the list, each at its own fixed point in its share, so no kind bunches up */
+const shuffleKinds = (items: ListItem[]) => {
+  const kinds: Record<string, ListItem[]> = {};
+  for (const item of items) {
+    const kind = item.key.slice(0, item.key.indexOf('-'));
+    if (!kinds[kind]) {
+      kinds[kind] = [];
+    }
+    kinds[kind].push(item);
+  }
+  const placed: { item: ListItem; place: number }[] = [];
+  for (const group of Object.values(kinds)) {
+    group.sort((a, b) => shuffleHash(a.key) - shuffleHash(b.key));
+    group.forEach((item, i) => {
+      const jitter = shuffleHash(`${item.key}~`) / 2 ** 32;
+      placed.push({ item, place: (i + jitter) / group.length });
+    });
+  }
+  return placed.sort((a, b) => a.place - b.place).map((entry) => entry.item);
+};
+
 const MissionBoardContent = () => {
   const { act, data } = useBackend<Data>();
   const {
-    max_missions,
-    active_count,
     has_pad,
     has_mod_gps,
     available_missions,
@@ -160,36 +232,133 @@ const MissionBoardContent = () => {
     ship_balance,
     refresh_cooldown_remaining,
     outpost_adverts = [],
+    wanted = [],
+    wanted_mugshots = {},
   } = data;
 
-  const [currentTab, setCurrentTab] = useState<
-    'available' | 'active' | 'bounties' | 'broadcasts'
-  >('available');
+  const [currentTab, setCurrentTab] = useState<'available' | 'active' | 'broadcasts'>(
+    'available',
+  );
+  const [posting, setPosting] = useState(false);
 
-  const huntingCount = bounties.filter((b) => b.is_hunting).length;
+  const mugshotOf = (entry: WantedEntry) =>
+    entry.mugshot_id ? wanted_mugshots[entry.mugshot_id] : undefined;
+
+  // Everything on offer in one list, every kind mixed together
+  const offered: ListItem[] = shuffleKinds([
+    ...available_missions.map((mission) => ({
+      key: `mission-${mission.ref}`,
+      node: <MissionCard mission={mission} isActive={false} />,
+    })),
+    ...wanted
+      .filter((entry) => !entry.hunting_by_us)
+      .map((entry) => ({
+        key: `wanted-${entry.ref}`,
+        node: (
+          <WantedCard
+            entry={entry}
+            mugshot={mugshotOf(entry)}
+            hasPad={!!has_pad}
+          />
+        ),
+      })),
+    ...bounties
+      .filter((bounty) => !bounty.is_hunting)
+      .map((bounty) => ({
+        key: `bounty-${bounty.ref}`,
+        node: (
+          <BountyCard
+            bounty={bounty}
+            hasPad={!!has_pad}
+            hasActiveBounty={!!has_active_bounty}
+          />
+        ),
+      })),
+    ...player_bounties
+      .filter(
+        (bounty) =>
+          !bounty.is_creator &&
+          !bounty.is_claimer &&
+          bounty.status === 'available',
+      )
+      .map((bounty) => ({
+        key: `contract-${bounty.ref}`,
+        node: (
+          <PlayerBountyCard
+            bounty={bounty}
+            hasPad={!!has_pad}
+            hasClaimedBounty={!!has_claimed_player_bounty}
+          />
+        ),
+      })),
+  ]);
+
+  // Everything taken on
+  const taken: ListItem[] = [
+    ...active_missions.map((mission) => ({
+      key: `mission-${mission.ref}`,
+      node: (
+        <MissionCard mission={mission} isActive padContents={pad_contents} />
+      ),
+    })),
+    ...wanted
+      .filter((entry) => !!entry.hunting_by_us)
+      .map((entry) => ({
+        key: `wanted-${entry.ref}`,
+        node: (
+          <WantedCard
+            entry={entry}
+            mugshot={mugshotOf(entry)}
+            hasPad={!!has_pad}
+          />
+        ),
+      })),
+    ...bounties
+      .filter((bounty) => !!bounty.is_hunting)
+      .map((bounty) => ({
+        key: `bounty-${bounty.ref}`,
+        node: (
+          <BountyCard
+            bounty={bounty}
+            hasPad={!!has_pad}
+            hasActiveBounty={!!has_active_bounty}
+          />
+        ),
+      })),
+  ];
+  const contracts =
+    (has_created_bounty ? 1 : 0) + (has_claimed_player_bounty ? 1 : 0);
+  const activeCount = taken.length + contracts;
 
   return (
     <Stack fill vertical>
-      {/* Header */}
       <Stack.Item>
         <Section
-          title="Центр управления"
+          title="Управление заданиями"
           buttons={
-            <Button
-              icon="sync"
-              disabled={refresh_cooldown_remaining > 0}
-              onClick={() => act('refresh')}
-            >
-              {refresh_cooldown_remaining > 0
-                ? `Обновить (${refresh_cooldown_remaining}s)`
-                : 'Обновить'}
-            </Button>
+            <>
+              {!has_created_bounty && (
+                <Button
+                  icon="bullhorn"
+                  selected={posting}
+                  onClick={() => setPosting(!posting)}
+                >
+                  Разместить контракт
+                </Button>
+              )}
+              <Button
+                icon="sync"
+                disabled={refresh_cooldown_remaining > 0}
+                onClick={() => act('refresh')}
+              >
+                {refresh_cooldown_remaining > 0
+                  ? `Refresh (${refresh_cooldown_remaining}s)`
+                  : 'Обновить'}
+              </Button>
+            </>
           }
         >
           <LabeledList>
-            <LabeledList.Item label="Активные задания">
-              {active_count} / {max_missions}
-            </LabeledList.Item>
             <LabeledList.Item label="Площадка заданий">
               <Box color={has_pad ? 'good' : 'bad'}>
                 {has_pad ? 'Подключена' : 'Не найдена'}
@@ -199,21 +368,25 @@ const MissionBoardContent = () => {
               <Button
                 icon="location-dot"
                 disabled={!has_mod_gps}
-                tooltip={
-                  has_mod_gps
-                    ? 'Загрузить маяки активных заданий в GPS надетого МОД-костюма.'
-                    : 'Наденьте МОД-костюм с установленным GPS-модулем, чтобы подключить его здесь.'
-                }
+                tooltip={has_mod_gps ? undefined : 'Нет GPS модульного костюма'}
                 onClick={() => act('link_mod_gps')}
               >
-                Подключить маяки заданий
+                Связать маяки заданий
               </Button>
             </LabeledList.Item>
           </LabeledList>
         </Section>
       </Stack.Item>
 
-      {/* Pad contents if any - only show on active tab */}
+      {posting && !has_created_bounty && (
+        <Stack.Item>
+          <PlayerBountyCreator
+            shipBalance={ship_balance}
+            onPosted={() => setPosting(false)}
+          />
+        </Stack.Item>
+      )}
+
       {currentTab === 'active' && !!has_pad && pad_contents.length > 0 && (
         <Stack.Item>
           <Section title="Предметы на площадке">
@@ -226,27 +399,19 @@ const MissionBoardContent = () => {
         </Stack.Item>
       )}
 
-      {/* Mission Tabs */}
       <Stack.Item>
         <Tabs fluid>
           <Tabs.Tab
             selected={currentTab === 'available'}
             onClick={() => setCurrentTab('available')}
           >
-            Доступные ({available_missions.length})
+            Доступные ({offered.length})
           </Tabs.Tab>
           <Tabs.Tab
             selected={currentTab === 'active'}
             onClick={() => setCurrentTab('active')}
           >
-            Активные ({active_count}/{max_missions})
-          </Tabs.Tab>
-          <Tabs.Tab
-            selected={currentTab === 'bounties'}
-            onClick={() => setCurrentTab('bounties')}
-            icon="skull"
-          >
-            Награды ({huntingCount}/{bounties.length})
+            Активные ({activeCount})
           </Tabs.Tab>
           <Tabs.Tab
             selected={currentTab === 'broadcasts'}
@@ -258,18 +423,15 @@ const MissionBoardContent = () => {
         </Tabs>
       </Stack.Item>
 
-      {/* Tab Content */}
       <Stack.Item grow>
         {currentTab === 'available' && (
           <Section fill scrollable>
-            {available_missions.length === 0 ? (
-              <NoticeBox>Нет доступных заданий</NoticeBox>
+            {offered.length === 0 ? (
+              <NoticeBox>Сейчас нет объявлений.</NoticeBox>
             ) : (
               <Stack vertical>
-                {available_missions.map((mission) => (
-                  <Stack.Item key={mission.ref}>
-                    <MissionCard mission={mission} isActive={false} />
-                  </Stack.Item>
+                {offered.map((item) => (
+                  <Stack.Item key={item.key}>{item.node}</Stack.Item>
                 ))}
               </Stack>
             )}
@@ -278,88 +440,25 @@ const MissionBoardContent = () => {
 
         {currentTab === 'active' && (
           <Section fill scrollable>
-            {active_missions.length === 0 ? (
-              <NoticeBox>Нет активных заданий</NoticeBox>
+            {activeCount === 0 ? (
+              <NoticeBox>Нет принятых заданий.</NoticeBox>
             ) : (
               <Stack vertical>
-                {active_missions.map((mission) => (
-                  <Stack.Item key={mission.ref}>
-                    <MissionCard
-                      mission={mission}
-                      isActive
-                      padContents={pad_contents}
+                {taken.map((item) => (
+                  <Stack.Item key={item.key}>{item.node}</Stack.Item>
+                ))}
+                {contracts > 0 && (
+                  <Stack.Item>
+                    <PlayerBountyStatus
+                      playerBounties={player_bounties}
+                      hasPad={!!has_pad}
                     />
                   </Stack.Item>
-                ))}
+                )}
               </Stack>
             )}
           </Section>
         )}
-
-        {currentTab === 'bounties' && (
-          <Section fill scrollable>
-            {/* Player Bounty Creation */}
-            <PlayerBountyCreator
-              hasCreatedBounty={!!has_created_bounty}
-              shipBalance={ship_balance}
-              hasPad={!!has_pad}
-            />
-
-            {/* Player's Active Bounty Status */}
-            {(!!has_created_bounty || !!has_claimed_player_bounty) && (
-              <PlayerBountyStatus
-                playerBounties={player_bounties}
-                hasPad={!!has_pad}
-              />
-            )}
-
-            {/* Available Player Bounties */}
-            {player_bounties.filter(
-              (b) => !b.is_creator && b.status === 'available',
-            ).length > 0 && (
-              <Section title="Награды игроков" mt={1}>
-                <Stack vertical>
-                  {player_bounties
-                    .filter((b) => !b.is_creator && b.status === 'available')
-                    .map((bounty) => (
-                      <Stack.Item key={bounty.ref}>
-                        <PlayerBountyCard
-                          bounty={bounty}
-                          hasPad={!!has_pad}
-                          hasClaimedBounty={!!has_claimed_player_bounty}
-                        />
-                      </Stack.Item>
-                    ))}
-                </Stack>
-              </Section>
-            )}
-
-            <Divider />
-
-            {/* Pirate Bounties */}
-            <Section title="Пиратские награды">
-              <NoticeBox info mb={1}>
-                Награды конкурентные — несколько команд могут охотиться за одной целью. Сдайте ключ капитана на площадке заданий, чтобы получить награду.
-              </NoticeBox>
-              {bounties.length === 0 ? (
-                <NoticeBox>Нет активных пиратских наград</NoticeBox>
-              ) : (
-                <Stack vertical>
-                  {bounties.map((bounty) => (
-                    <Stack.Item key={bounty.ref}>
-                      <BountyCard
-                        bounty={bounty}
-                        hasPad={!!has_pad}
-                        hasActiveBounty={!!has_active_bounty}
-                      />
-                    </Stack.Item>
-                  ))}
-                </Stack>
-              )}
-            </Section>
-          </Section>
-        )}
-
         {currentTab === 'broadcasts' && (
           <Section fill scrollable title="Трансляции аутпостов">
             {outpost_adverts.length === 0 ? (
@@ -453,7 +552,8 @@ const RewardSummary = (props: { mission: Mission; full?: boolean }) => {
   if (mission.voucher_count) {
     segments.push(
       <Box as="span" bold color="gold">
-        {mission.voucher_count} торговых ваучеров
+        {mission.voucher_count} trade voucher
+        {mission.voucher_count > 1 ? 's' : ''}
       </Box>,
     );
   }
@@ -508,14 +608,14 @@ const MissionCard = (props: MissionCardProps) => {
       }
     >
       <Box italic color="label" mb={1}>
-        От: {mission.author}
+        From: {mission.author}
       </Box>
       <Box mb={1}>{mission.desc}</Box>
 
       {/* Rewards summary */}
       <Box mb={1}>
         <Box as="span" color="label">
-          Награда:{' '}
+          Rewards:{' '}
         </Box>
         <RewardSummary mission={mission} full />
       </Box>
@@ -571,6 +671,7 @@ const MissionCard = (props: MissionCardProps) => {
           icon="plus"
           color="good"
           disabled={!canAccept}
+          tooltip={canAccept ? undefined : 'Нет свободных слотов заданий'}
           onClick={() => act('accept', { ref: mission.ref })}
         >
           Принять задание
@@ -644,7 +745,7 @@ const BountyCard = (props: BountyCardProps) => {
 
       <Box mb={1}>
         <Box as="span" color="label">
-          Награда:{' '}
+          Rewards:{' '}
         </Box>
         <Box as="span" color="good" bold>
           {displayReward} кр.
@@ -661,7 +762,7 @@ const BountyCard = (props: BountyCardProps) => {
         bounty.target_y !== undefined && (
           <Box mb={1} p={1} backgroundColor="rgba(0, 255, 0, 0.1)">
             <Box color="good" bold>
-              Координаты цели: ({bounty.target_x}, {bounty.target_y})
+              Target Coordinates: ({bounty.target_x}, {bounty.target_y})
             </Box>
           </Box>
         )}
@@ -670,26 +771,10 @@ const BountyCard = (props: BountyCardProps) => {
         <Flex.Item>
           <Box color="label">
             <Box as="span" color={bounty.hunter_count > 0 ? 'orange' : 'gray'}>
-              ⚔ {bounty.hunter_count} команд охотятся
+              ⚔ {bounty.hunter_count} кр.ew{bounty.hunter_count !== 1 ? 's' : ''}{' '}
+              hunting
             </Box>
           </Box>
-        </Flex.Item>
-        <Flex.Item>
-          {!!bounty.is_hunting && !!bounty.has_tracking && (
-            <Box color="teal" bold mr={1}>
-              [ОТСЛЕЖИВАНИЕ]
-            </Box>
-          )}
-          {!!bounty.is_hunting && (
-            <Box color="green" bold>
-              [ОХОТА]
-            </Box>
-          )}
-          {!!bounty.was_abandoned && (
-            <Box color="bad" bold>
-              [ПОКИНУТА]
-            </Box>
-          )}
         </Flex.Item>
       </Flex>
 
@@ -705,9 +790,7 @@ const BountyCard = (props: BountyCardProps) => {
                   icon="crosshairs"
                   color="green"
                   disabled={!hasPad}
-                  tooltip={
-                    !hasPad ? 'Для сдачи нужна площадка заданий' : undefined
-                  }
+                  tooltip={hasPad ? undefined : 'Требуется площадка заданий'}
                   onClick={() => act('turn_in_bounty', { ref: bounty.ref })}
                 >
                   Сдать ключ
@@ -718,10 +801,9 @@ const BountyCard = (props: BountyCardProps) => {
                   <Button
                     icon="satellite-dish"
                     color="teal"
-                    tooltip={`Включите отслеживание, чтобы видеть координаты цели. Уменьшает награду на ${bounty.tracking_cost} кр.`}
                     onClick={() => act('enable_tracking', { ref: bounty.ref })}
                   >
-                    Отслеживать (-{bounty.tracking_cost})
+                    Track (-{bounty.tracking_cost})
                   </Button>
                 </Stack.Item>
               )}
@@ -753,31 +835,206 @@ const BountyCard = (props: BountyCardProps) => {
   );
 };
 
+// ========== WANTED COMPONENTS ==========
+
+/** Name colour for each tier: Petty, Wanted, Most Wanted */
+const WANTED_TIER_COLORS: Record<number, string> = {
+  1: 'average',
+  2: 'orange',
+  3: 'bad',
+};
+
+/** The poster's heading: MOST WANTED for tier 3, WANTED for the rest */
+const wantedHeading = (tier?: number) =>
+  tier === 3 ? 'ОСОБО ОПАСЕН' : 'РОЗЫСК';
+
+/** A server phrase as the start of a sentence */
+const toSentence = (text?: string | null) =>
+  text ? text.charAt(0).toUpperCase() + text.slice(1) : undefined;
+
+const formatWantedTime = (seconds: number) => {
+  const total = Math.max(0, Math.floor(seconds));
+  const minutes = Math.floor(total / 60);
+  const rest = total % 60;
+  return `${minutes}:${rest.toString().padStart(2, '0')}`;
+};
+
+type WantedCardProps = {
+  entry: WantedEntry;
+  mugshot?: string;
+  hasPad: boolean;
+};
+
+/** A wanted poster: picture, name, what they're wanted for, where they were seen, the reward. */
+const WantedCard = (props: WantedCardProps) => {
+  const { act } = useBackend<Data>();
+  const { entry, mugshot, hasPad } = props;
+
+  const tierColor = WANTED_TIER_COLORS[entry.tier ?? 1] ?? 'label';
+  const vouchers = entry.vouchers ?? 0;
+  const hunting = !!entry.hunting_by_us;
+  const isOffer = !!entry.private;
+  const huntRefusal = toSentence(entry.hunt_refusal);
+  const description = [
+    entry.species,
+    entry.sex && entry.sex !== 'Unknown' ? entry.sex.toLowerCase() : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  return (
+    <Section
+      className="MissionBoard__card"
+      title={
+        <Box inline color={tierColor}>
+          {entry.name || 'Неизвестно'}
+        </Box>
+      }
+      buttons={
+        <Box inline bold color="gold">
+          {formatMoney(entry.value ?? 0)} кр.
+          {vouchers > 0
+            ? ` + ${vouchers} ваучер(ов)`
+            : ''}
+        </Box>
+      }
+    >
+      <Flex mb={1}>
+        <Flex.Item mr={1} textAlign="center">
+          {mugshot ? (
+            <img
+              src={`data:image/png;base64,${mugshot}`}
+              width={64}
+              height={64}
+              style={{
+                imageRendering: 'pixelated',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
+                backgroundColor: 'rgba(0, 0, 0, 0.3)',
+              }}
+            />
+          ) : (
+            <Box
+              width="64px"
+              height="64px"
+              lineHeight="64px"
+              textAlign="center"
+              color="label"
+              backgroundColor="rgba(0, 0, 0, 0.3)"
+            >
+              ?
+            </Box>
+          )}
+          {entry.photo_old ? (
+            <Box fontSize="0.8em" italic color="label">
+              Старое фото
+            </Box>
+          ) : null}
+        </Flex.Item>
+        <Flex.Item grow>
+          <Box bold color={tierColor}>
+            {wantedHeading(entry.tier)}
+            {isOffer ? (
+              <Box as="span" color="teal" ml={1}>
+                Личное предложение
+              </Box>
+            ) : null}
+          </Box>
+          <Box>
+            {entry.terms || 'Разыскивается живым'}
+            {entry.crime ? ` за ${entry.crime}` : ''}.
+          </Box>
+          {description ? (
+            <Box color="label">
+              {description}
+              {entry.alias && entry.alias !== entry.name
+                ? `. Псевдоним: ${entry.alias}`
+                : ''}
+              .
+            </Box>
+          ) : null}
+          <Box color="label">
+            {entry.place || 'Последнее местонахождение неизвестно'}{' '}
+            <Box as="span" color={entry.zone_color || 'label'}>
+              [{entry.zone || 'Неизвестная зона'}]
+            </Box>
+          </Box>
+          <Box color="label">{formatWantedTime(entry.time_left ?? 0)} осталось</Box>
+        </Flex.Item>
+      </Flex>
+
+      <Stack>
+        <Stack.Item grow>
+          {hunting ? (
+            <Button
+              fluid
+              icon="times"
+              color="bad"
+              onClick={() => act('abandon_wanted', { ref: entry.ref })}
+            >
+              {isOffer ? 'Отказаться от предложения' : 'Отказаться'}
+            </Button>
+          ) : (
+            <Button
+              fluid
+              icon="crosshairs"
+              color="caution"
+              disabled={!!huntRefusal}
+              tooltip={huntRefusal}
+              onClick={() => act('hunt_wanted', { ref: entry.ref })}
+            >
+              {isOffer ? 'Принять предложение' : 'Начать охоту'}
+            </Button>
+          )}
+        </Stack.Item>
+        <Stack.Item>
+          <Button
+            icon="check"
+            color="good"
+            disabled={!hasPad || !entry.can_turn_in}
+            tooltip={
+              !hasPad
+                ? 'Требуется площадка заданий'
+                : entry.can_turn_in
+                  ? undefined
+                  : toSentence(entry.turn_in_refusal)
+            }
+            onClick={() => act('turn_in_wanted', { ref: entry.ref })}
+          >
+            Сдать
+          </Button>
+        </Stack.Item>
+        <Stack.Item>
+          <Button
+            icon="print"
+            disabled={!hasPad}
+            tooltip={hasPad ? undefined : 'Требуется площадка заданий'}
+            onClick={() => act('print_warrant', { ref: entry.ref })}
+          >
+            Ориентировка
+          </Button>
+        </Stack.Item>
+      </Stack>
+    </Section>
+  );
+};
+
 // ========== PLAYER BOUNTY COMPONENTS ==========
 
 type PlayerBountyCreatorProps = {
-  hasCreatedBounty: boolean;
   shipBalance: number;
-  hasPad: boolean;
+  onPosted: () => void;
 };
 
 const PlayerBountyCreator = (props: PlayerBountyCreatorProps) => {
   const { act } = useBackend<Data>();
-  const { hasCreatedBounty, shipBalance, hasPad } = props;
+  const { shipBalance, onPosted } = props;
 
   const [reward, setReward] = useState(500);
   const [bountyName, setBountyName] = useState('');
   const [bountyDesc, setBountyDesc] = useState('');
 
-  if (hasCreatedBounty) {
-    return null; // Don't show creator if already has a bounty
-  }
-
   return (
-    <Section title="Создать награду">
-      <Box mb={1} color="label">
-        Разместите награду для выполнения другими кораблями. Подрядчики отправят предложения с доказательствами, которые вы можете одобрить, чтобы завершить обмен.
-      </Box>
+    <Section title="Разместить контракт">
       <LabeledList>
         <LabeledList.Item label="Баланс корабля">
           <Box color={shipBalance >= 100 ? 'good' : 'bad'}>
@@ -786,7 +1043,7 @@ const PlayerBountyCreator = (props: PlayerBountyCreatorProps) => {
         </LabeledList.Item>
         <LabeledList.Item label="Название">
           <Input
-            placeholder="Название награды..."
+            placeholder="Bounty name..."
             width="100%"
             maxLength={64}
             value={bountyName}
@@ -813,7 +1070,7 @@ const PlayerBountyCreator = (props: PlayerBountyCreatorProps) => {
             onChange={(value) => setReward(value)}
           />
           <Box as="span" color="label" ml={1}>
-            кр.
+            cr
           </Box>
         </LabeledList.Item>
       </LabeledList>
@@ -842,9 +1099,10 @@ const PlayerBountyCreator = (props: PlayerBountyCreatorProps) => {
           });
           setBountyName('');
           setBountyDesc('');
+          onPosted();
         }}
       >
-        Разместить награду
+        Разместить контракт
       </Button>
     </Section>
   );
@@ -902,7 +1160,7 @@ const PlayerBountyStatus = (props: PlayerBountyStatusProps) => {
               <Box mt={1}>
                 <Divider />
                 <Box color="good" bold mb={1}>
-                  Ожидающие предложения:
+                  Предложения на рассмотрении:
                 </Box>
                 <Stack vertical>
                   {createdBounty.pending_offers.map((offer) => (
@@ -953,17 +1211,6 @@ const PlayerBountyStatus = (props: PlayerBountyStatusProps) => {
                 </Stack>
               </Box>
             )}
-
-          {/* Contractors working but no offers yet */}
-          {createdBounty.contractor_count > 0 &&
-            (!createdBounty.pending_offers ||
-              createdBounty.pending_offers.length === 0) && (
-              <Box mt={1}>
-                <NoticeBox info>
-                  Подрядчики работают над вашей наградой. Предложения появятся здесь для вашего одобрения.
-                </NoticeBox>
-              </Box>
-            )}
         </Section>
       )}
 
@@ -979,7 +1226,7 @@ const PlayerBountyStatus = (props: PlayerBountyStatusProps) => {
                 act('abandon_player_bounty', { ref: claimedBounty.ref })
               }
             >
-              Покинуть
+              Отказаться
             </Button>
           }
         >
@@ -1009,39 +1256,25 @@ const PlayerBountyStatus = (props: PlayerBountyStatusProps) => {
 
           <Box mt={1}>
             {claimedBounty.has_pending_offer ? (
-              <>
-                <NoticeBox info mb={1}>
-                  Ваше предложение отправлено. Держите предметы на площадке, пока создатель не одобрит!
-                </NoticeBox>
-                <Button
-                  fluid
-                  icon="undo"
-                  color="caution"
-                  onClick={() => act('withdraw_bounty_offer')}
-                >
-                  Отозвать предложение
-                </Button>
-              </>
+              <Button
+                fluid
+                icon="undo"
+                color="caution"
+                onClick={() => act('withdraw_bounty_offer')}
+              >
+                Отозвать предложение
+              </Button>
             ) : (
-              <>
-                <NoticeBox info mb={1}>
-                  Положите предметы на площадку как доказательство, затем отправьте предложение. Создатель рассмотрит и одобрит, чтобы завершить обмен.
-                </NoticeBox>
-                <Button
-                  fluid
-                  icon="paper-plane"
-                  color="good"
-                  disabled={!hasPad}
-                  tooltip={
-                    !hasPad
-                      ? 'Требуется площадка заданий'
-                      : 'Отправить предметы на площадке как предложение'
-                  }
-                  onClick={() => act('make_bounty_offer')}
-                >
-                  Отправить предложение
-                </Button>
-              </>
+              <Button
+                fluid
+                icon="paper-plane"
+                color="good"
+                disabled={!hasPad}
+                tooltip={hasPad ? undefined : 'Требуется площадка заданий'}
+                onClick={() => act('make_bounty_offer')}
+              >
+                Отправить предложение
+              </Button>
             )}
           </Box>
         </Section>
@@ -1085,7 +1318,7 @@ const PlayerBountyCard = (props: PlayerBountyCardProps) => {
       }
     >
       <Box mb={1} italic color="label">
-        От: {bounty.creator_name || 'Неизвестно'}
+        From: {bounty.creator_name || 'Неизвестно'}
       </Box>
       <Box mb={1} color={bounty.was_abandoned ? 'gray' : undefined}>
         {bounty.desc}
@@ -1098,14 +1331,15 @@ const PlayerBountyCard = (props: PlayerBountyCardProps) => {
               as="span"
               color={bounty.contractor_count > 0 ? 'orange' : 'gray'}
             >
-              Подрядчиков: {bounty.contractor_count}
+              {bounty.contractor_count} contractor
+              {bounty.contractor_count !== 1 ? 's' : ''}
             </Box>
           </Box>
         </Flex.Item>
         <Flex.Item>
           {!!bounty.was_abandoned && (
             <Box color="bad" bold>
-              [ПОКИНУТА]
+              [ABANDONED]
             </Box>
           )}
         </Flex.Item>

@@ -1,3 +1,4 @@
+// VOIDCREW EDIT START - Voidcrew loadout store integration.
 import { Fragment, useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import { PreferencePreview } from '../PreferencePreview';
@@ -334,3 +335,4 @@ function LoadoutPreviewSection() {
     </Section>
   );
 }
+// VOIDCREW EDIT END

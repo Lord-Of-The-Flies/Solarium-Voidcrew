@@ -174,6 +174,16 @@
 	data["has_claimed_player_bounty"] = SSbounty?.ship_has_claimed_player_bounty(ship) || FALSE
 	data["ship_balance"] = ship.ship_account?.account_balance || 0
 
+	data["outpost_adverts"] = list()
+	for(var/datum/outpost_advert/advert as anything in GLOB.outpost_adverts)
+		data["outpost_adverts"] += list(list(
+			"name" = advert.outpost_name,
+			"blurb" = advert.blurb,
+			"x" = advert.coord_x,
+			"y" = advert.coord_y,
+			"remaining_minutes" = round(advert.get_remaining_seconds() / 60),
+		))
+
 	// Wanted criminals: `wanted`. Mugshots are in ui_static_data(). (voidcrew/modules/bounties/bounty_board.dm)
 	board_add_wanted_data(data, ship, user)
 
