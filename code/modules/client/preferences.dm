@@ -97,7 +97,7 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 /datum/preferences/New(client/parent)
 	src.parent = parent
 	// Voidcrew has no antagonist preferences page, so offer all roles by default.
-	be_special = assoc_to_keys(get_all_antag_flags())
+	be_special = assoc_to_keys(get_all_antag_flags()) // VOIDCREW EDIT: preferences enables available antagonist roles without an antagonist preference page.
 
 	for (var/middleware_type in subtypesof(/datum/preference_middleware))
 		middleware += new middleware_type(src)
@@ -132,7 +132,6 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 		save_preferences()
 	save_character() //let's save this new random character so it doesn't keep generating new ones.
 
-// VOIDCREW EDIT START - PR #123: ship systems and overmap integration.
 /datum/preferences/ui_interact(mob/user, datum/tgui/ui)
 	// There used to be code here that readded the preview view if you "rejoined"
 	// I'm making the assumption that ui close will be called whenever a user logs out, or loses a window
@@ -147,13 +146,14 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 		// If the preview could not survive being built, the menu was closed again while
 		// we were building it. Opening on a dead preview produces a permanently blank
 		// window (see create_character_preview_view); doing nothing costs one click.
+		// VOIDCREW EDIT START: preferences recovers character previews lost while the UI sleeps.
 		if(isnull(create_character_preview_view(user)))
 			return
+		// VOIDCREW EDIT END
 		ui = new(user, src, "PreferencesMenu")
 		ui.set_autoupdate(FALSE)
 		ui.open()
 
-// VOIDCREW EDIT END
 /datum/preferences/ui_state(mob/user)
 	return GLOB.always_state
 
@@ -179,7 +179,6 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 
 	return data
 
-// VOIDCREW EDIT START - PR #123: ship systems and overmap integration.
 /datum/preferences/ui_static_data(mob/user)
 	var/list/data = list()
 
@@ -195,7 +194,6 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 
 	return data
 
-// VOIDCREW EDIT END
 /datum/preferences/ui_assets(mob/user)
 	var/list/assets = list(
 		get_asset_datum(/datum/asset/spritesheet_batched/preferences),
@@ -298,11 +296,12 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 		ui_interact(usr)
 		return TRUE
 
-// VOIDCREW EDIT START - PR #123: ship systems and overmap integration.
 /datum/preferences/proc/create_character_preview_view(mob/user)
+	// VOIDCREW EDIT START: preferences recovers character previews lost while the UI sleeps.
 	var/atom/movable/screen/map_view/char_preview/preview = new(null, src)
 	character_preview_view = preview
 	preview.update_body()
+	// VOIDCREW EDIT END
 
 	// update_body() sleeps. Anything that runs ui_close() while it does - closing an
 	// already open preferences window is enough - hits QDEL_NULL(character_preview_view)
@@ -317,6 +316,7 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 	//
 	// Report the loss honestly instead, so the caller can back out rather than open a
 	// menu that can never render.
+	// VOIDCREW EDIT START: preferences recovers character previews lost while the UI sleeps.
 	if(QDELETED(preview))
 		return null
 
@@ -328,8 +328,10 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 
 	character_preview_view = preview
 	return preview
+	// VOIDCREW EDIT END
 
-// VOIDCREW EDIT END
+// VOIDCREW EDIT: preferences rebuilds character previews lost during UI opening; implementation in voidcrew/edits/modules/client/preferences.dm.
+
 /datum/preferences/proc/compile_character_preferences(mob/user)
 	var/list/preferences = list()
 
