@@ -135,7 +135,7 @@
 	for_theme = list("standard", "cheap_frigate", "the_patrolboat")
 	map_file = "squab/science_director.dmm"
 	is_default = TRUE
-	desc = "A bedroom for the science director with a research modsuit and a filled locker. An experimental prototype resides on the table."
+	desc = "The science director's bedroom, with a research MODsuit, a stocked locker and an experimental prototype."
 
 /datum/ship_upgrade_module/squab/medical_director
 	part_cost = list(PART_CLASS_SCIENCE = 1, PART_CLASS_MISC = 2)
@@ -159,7 +159,7 @@
 	for_theme = list("standard", "cheap_frigate", "the_patrolboat")
 	map_file = "squab/security_director.dmm"
 	is_default = FALSE
-	desc = "Sleeping quarters for the security director with all his gear intact. A displaycase proudly showcases a multiphase energy gun."
+	desc = "The security director's quarters, with a multiphase energy gun on display."
 
 /datum/ship_upgrade_module/squab/miner_gear_room
 	job_slots_add = list(list(name = "Shaft Miner", officer = FALSE, outfit = /datum/outfit/job/miner, category = "Cargo", slots = 2))

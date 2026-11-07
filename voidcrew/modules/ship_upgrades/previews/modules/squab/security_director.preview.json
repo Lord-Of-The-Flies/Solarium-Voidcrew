@@ -8,7 +8,7 @@
    ],
    "height": 2,
    "png": "squab_security_director.png",
-   "src_md5": "a54ea9e2fbe15b05b5219d33bbadd24b",
+   "src_md5": "27d984359537071946c06858e3884b9c",
    "themes": {
     "cheap_frigate": {
      "connector": [
@@ -17,7 +17,7 @@
      ],
      "height": 2,
      "png": "squab_security_director_cheap_frigate.png",
-     "src_md5": "26516c9a41beed6d561e17af7fb2622f",
+     "src_md5": "219b3340b8e0bdf37e61041e347e4222",
      "width": 3
     },
     "the_patrolboat": {
@@ -27,7 +27,7 @@
      ],
      "height": 2,
      "png": "squab_security_director_the_patrolboat.png",
-     "src_md5": "766b99f8557f35b9c88d3171d154f700",
+     "src_md5": "6c2a896a1dd5867fb685e7f4ea32e10a",
      "width": 3
     }
    },

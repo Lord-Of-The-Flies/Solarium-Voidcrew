@@ -55,6 +55,7 @@ type Data = {
   crew_only_airlocks: BooleanLike;
   is_captain: BooleanLike;
   crew: CrewMember[];
+  crew_leader: string;
   available_players: AvailablePlayer[];
   pending_invites: PendingInvite[];
   applications: CrewApplication[];
@@ -139,10 +140,11 @@ export const CaptainManagement = () => {
 
 const CrewTab = () => {
   const { act, data } = useBackend<Data>();
-  const { crew, command_offer_pending } = data;
+  const { crew, crew_leader, command_offer_pending } = data;
 
   return (
     <Section title="Список экипажа">
+      <Box mb={1}>Лидер экипажа: {crew_leader}</Box>
       {crew.length === 0 ? (
         <NoticeBox info>Экипаж не найден.</NoticeBox>
       ) : (
