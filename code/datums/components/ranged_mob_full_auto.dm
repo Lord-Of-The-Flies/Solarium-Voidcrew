@@ -114,7 +114,9 @@
 		return
 
 	if (isnull(location) || istype(target, /atom/movable/screen)) // Clicking on a screen object.
-		if (target.plane != CLICKCATCHER_PLANE) // The clickcatcher is a special case. We want the click to trigger then, under it.
+		// The clickcatcher is a special case. We want the click to trigger then, under it.
+		// Check the type rather than the plane: multiz offsets move the catcher off CLICKCATCHER_PLANE.
+		if (!istype(target, /atom/movable/screen/click_catcher))
 			return // If we click and drag on our worn backpack, for example, we want it to open instead.
 		set_target(parse_caught_click_modifiers(modifiers, get_turf(source.eye), source))
 		params = list2params(modifiers)

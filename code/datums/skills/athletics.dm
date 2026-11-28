@@ -1,7 +1,7 @@
 /datum/skill/athletics
-	name = "Athletics"
-	title = "Athlete"
-	desc = "Twinkle twinkle little star, hit the gym and lift the bar."
+	name = "Атлетика"
+	title = "Атлет"
+	desc = "Сила, выносливость и умение двигаться."
 	// The skill value modifier effects the max duration that is possible for /datum/status_effect/exercised; The rands modifier determines block probability and crit probability while boxing against boxers
 	modifiers = list(
 		SKILL_VALUE_MODIFIER = list(
@@ -11,7 +11,15 @@
 			2.5 MINUTES,
 			3 MINUTES,
 			3.5 MINUTES,
-			5 MINUTES
+			5 MINUTES,
+			6 MINUTES,
+			7 MINUTES,
+			8 MINUTES,
+			9 MINUTES,
+			10 MINUTES,
+			11 MINUTES,
+			12 MINUTES,
+			13 MINUTES
 		),
 		SKILL_RANDS_MODIFIER = list(
 			0,
@@ -20,7 +28,15 @@
 			15,
 			20,
 			30,
-			50
+			50,
+			55,
+			60,
+			65,
+			70,
+			75,
+			80,
+			85,
+			90
 		)
 	)
 
@@ -28,7 +44,7 @@
 
 /datum/skill/athletics/New()
 	. = ..()
-	levelUpMessages[SKILL_LEVEL_NOVICE] = span_nicegreen("I am just getting started on my [name] journey! I think I should be able to identify other people who are working to improve their body by sight.")
+	levelUpMessages[SKILL_LEVEL_NOVICE] = span_nicegreen("Я только начинаю свой путь в «[name]»! Думаю, теперь смогу на глаз определять людей, которые работают над своим телом.")
 
 /datum/skill/athletics/level_gained(datum/mind/mind, new_level, old_level, silent)
 	. = ..()

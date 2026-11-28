@@ -356,13 +356,21 @@
 	var/list/data = list()
 	var/list/payload = list()
 	var/reveal_wires = can_reveal_wires(user)
+	var/revealed_wire_count = 0
+#ifdef ASTRAMILITARUM
+	if(!reveal_wires && ishuman(user) && user.mind)
+		revealed_wire_count = user.mind.astramilitarum_get_wire_knowledge()
+#endif
 	var/colorblind = HAS_TRAIT(user, TRAIT_COLORBLIND)
+	var/wire_index = 0
 
 	for(var/color in colors)
+		wire_index++
+		var/reveal_this_wire = reveal_wires || always_reveal_wire(color) || wire_index <= revealed_wire_count
 		payload.Add(list(list(
 			"color" = color,
 			"shownColor" = colorblind ? default_possible_colors[color] : color,
-			"wire" = (((reveal_wires || always_reveal_wire(color)) && !is_dud_color(color)) ? get_wire(color) : null),
+			"wire" = ((reveal_this_wire && !is_dud_color(color)) ? get_wire(color) : null),
 			"cut" = is_color_cut(color),
 			"attached" = is_attached(color)
 		)))

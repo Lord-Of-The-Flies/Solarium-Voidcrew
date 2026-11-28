@@ -84,9 +84,11 @@ export type Job = {
 
 export type Quirk = {
   description: string;
+  display_name?: string;
   // VOIDCREW EDIT: SOLARIUM - the server may send a quirk without an icon.
   icon: string | null;
   name: string;
+  skill_bonuses?: { name: string; level: number }[];
   value: number;
   customizable: boolean;
   customization_options?: string[];
@@ -97,6 +99,11 @@ export type QuirkInfo = {
   quirk_info: Record<string, Quirk>;
   quirk_blacklist: string[][];
   points_enabled: boolean;
+};
+
+export type AstramilitarumClassInfo = {
+  class_names: string[];
+  class_info: Record<string, Quirk>;
 };
 
 export enum RandomSetting {
@@ -202,6 +209,8 @@ export type ServerData = {
     types: Record<string, Name>;
   };
   quirks: QuirkInfo;
+  // Astramilitarum career classes (from module middleware constant data)
+  astramilitarum_classes?: AstramilitarumClassInfo;
   random: {
     randomizable: string[];
   };

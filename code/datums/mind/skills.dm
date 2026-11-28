@@ -31,7 +31,7 @@
 
 ///Set level of a specific skill
 /datum/mind/proc/set_level(skill, newlevel, silent = FALSE)
-	var/oldlevel = get_skill_level(skill)
+	var/oldlevel = known_skills[skill][SKILL_LVL]
 	var/difference = SKILL_EXP_LIST[newlevel] - SKILL_EXP_LIST[oldlevel]
 	adjust_experience(skill, difference, silent)
 
@@ -48,10 +48,21 @@
 ///Gets the skill's singleton and returns the result of its get_skill_modifier
 /datum/mind/proc/get_skill_modifier(skill, modifier)
 	var/datum/skill/S = GetSkillRef(skill)
-	return S.get_skill_modifier(modifier, known_skills[skill][SKILL_LVL])
+	return S.get_skill_modifier(modifier, get_skill_level(skill))
 
 ///Gets the player's current level number from the relevant skill
 /datum/mind/proc/get_skill_level(skill)
+#ifdef ASTRAMILITARUM
+	var/bonus = 0
+	var/list/class_bonuses = astramilitarum_skill_bonuses
+	if(class_bonuses)
+		bonus += class_bonuses[skill] || 0
+	var/list/captain_bonuses = astramilitarum_captain_skill_bonuses
+	if(captain_bonuses)
+		bonus += captain_bonuses[skill] || 0
+	if(bonus)
+		return min(known_skills[skill][SKILL_LVL] + bonus, SKILL_LEVEL_MAX)
+#endif
 	return known_skills[skill][SKILL_LVL]
 
 ///Gets the player's current exp from the relevant skill
@@ -65,14 +76,14 @@
 /datum/mind/proc/print_levels(user)
 	var/list/shown_skills = list()
 	for(var/i in known_skills)
-		if(known_skills[i][SKILL_LVL] > SKILL_LEVEL_NONE) //Do we actually have a level in this?
+		if(get_skill_level(i) > SKILL_LEVEL_NONE) //Do we actually have a level in this?
 			shown_skills += i
 	if(!length(shown_skills))
-		to_chat(user, span_notice("You don't seem to have any particularly outstanding skills."))
+		to_chat(user, span_notice("Похоже, у вас нет особенно выдающихся навыков."))
 		return
-	var/msg = "[span_info("<EM>Your skills</EM>")]\n<span class='notice'>"
+	var/msg = "[span_info("<EM>Ваши навыки</EM>")]\n<span class='notice'>"
 	for(var/i in shown_skills)
 		var/datum/skill/the_skill = i
-		msg += "[initial(the_skill.name)] - [get_skill_level_name(the_skill)]\n"
+		msg += "[initial(the_skill.name)] — [get_skill_level_name(the_skill)]\n"
 	msg += "</span>"
 	to_chat(user, boxed_message(msg))

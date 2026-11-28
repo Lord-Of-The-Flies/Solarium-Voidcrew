@@ -41,6 +41,16 @@
  * Note that this proc can be overridden, and is in the case of screen objects.
  */
 /atom/Click(location, control, params)
+	if(!(flags_1 & INITIALIZED_1))
+		// Map packing leaves space outside a live map region as uninitialized
+		// /turf/open/space/basic. Dropping clicks there means a gun in hand cannot
+		// fire into the black void around a ship at all. A click is exactly the
+		// moment the turf is needed, so wake it up first and fall through to the
+		// normal click chain (shooting, throwing, etc.). Non-turfs have nothing
+		// safe to wake, so they keep the old behavior.
+		if(!isturf(src))
+			return
+		initialize_uninitialized_block_turfs(src, src)
 	if(flags_1 & INITIALIZED_1)
 		SEND_SIGNAL(src, COMSIG_CLICK, location, control, params, usr)
 

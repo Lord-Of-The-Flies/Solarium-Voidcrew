@@ -352,6 +352,8 @@
 #define COMSIG_MOB_FIRED_GUN "mob_fired_gun"
 	#define MIN_BONUS_SPREAD_INDEX 1
 	#define MAX_BONUS_SPREAD_INDEX 2
+///called when a gun starts a magazine reload: (obj/item/gun/gun)
+#define COMSIG_MOB_GUN_RELOAD_START "mob_gun_reload_start"
 ///called in /obj/item/gun/process_fire (user, target, params, zone_override)
 #define COMSIG_GUN_FIRED "gun_fired"
 ///called in /obj/item/gun/process_chamber (src)

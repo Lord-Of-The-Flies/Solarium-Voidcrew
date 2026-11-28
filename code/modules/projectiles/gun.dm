@@ -208,8 +208,13 @@
 		playsound(src, fire_sound, fire_sound_volume, vary_fire_sound)
 
 /obj/item/gun/proc/shoot_live_shot(mob/living/user, pointblank = FALSE, atom/pbtarget = null, message = TRUE)
-	if(recoil && !tk_firing(user))
-		shake_camera(user, recoil + 1, recoil)
+	var/effective_recoil = recoil
+#ifdef ASTRAMILITARUM
+	if(user?.mind)
+		effective_recoil *= user.mind.astramilitarum_get_gun_recoil_multiplier()
+#endif
+	if(effective_recoil && !tk_firing(user))
+		shake_camera(user, effective_recoil + 1, effective_recoil)
 	fire_sounds()
 	if(suppressed || !message)
 		return FALSE
@@ -498,7 +503,12 @@
 
 	//Vary by at least this much
 	var/randomized_bonus_spread = rand(base_bonus_spread, bonus_spread)
-	var/randomized_gun_spread = spread ? rand(0, spread) : 0
+	var/effective_gun_spread = spread
+#ifdef ASTRAMILITARUM
+	if(user?.mind && effective_gun_spread)
+		effective_gun_spread *= user.mind.astramilitarum_get_gun_spread_multiplier()
+#endif
+	var/randomized_gun_spread = effective_gun_spread ? rand(0, effective_gun_spread) : 0
 	var/total_random_spread = max(0, randomized_bonus_spread + randomized_gun_spread)
 	var/burst_spread_mult = rand()
 

@@ -316,7 +316,12 @@ export function QuirksPage(props) {
     points_enabled: pointsEnabled,
   } = server_data.quirks;
 
-  const quirks = Object.entries(quirkInfo);
+  // Class quirks are rendered on the separate Classes tab.
+  const classNames = server_data.astramilitarum_classes?.class_names || [];
+
+  const quirks = Object.entries(quirkInfo).filter(
+    ([_, quirk]) => !classNames.includes(quirk.name),
+  );
   quirks.sort(([_, quirkA], [__, quirkB]) => {
     if (quirkA.value === quirkB.value) {
       return quirkA.name > quirkB.name ? 1 : -1;

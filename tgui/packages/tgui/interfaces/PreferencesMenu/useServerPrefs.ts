@@ -16,6 +16,10 @@ export const ServerPrefs = createContext<ServerData | undefined>({
     quirk_blacklist: [],
     points_enabled: false,
   },
+  astramilitarum_classes: {
+    class_names: [],
+    class_info: {},
+  },
   random: {
     randomizable: [],
   },

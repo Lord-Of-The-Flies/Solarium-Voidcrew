@@ -116,6 +116,16 @@
 		return null
 	return footstep_data
 
+/**
+ * Allows skill systems to cancel a footstep before the sound is played.
+ */
+/datum/element/footstep/proc/should_cancel_footstep(mob/living/source)
+#ifdef ASTRAMILITARUM
+	if(SEND_SIGNAL(source, COMSIG_MOB_PRE_FOOTSTEP) & COMPONENT_CANCEL_FOOTSTEP)
+		return TRUE
+#endif
+	return FALSE
+
 /datum/element/footstep/proc/play_simplestep(mob/living/source, atom/oldloc, direction, forced, list/old_locs, momentum_change)
 	SIGNAL_HANDLER
 
@@ -127,6 +137,9 @@
 
 	var/list/prepared_steps = prepare_step(source)
 	if(isnull(prepared_steps))
+		return
+
+	if(should_cancel_footstep(source))
 		return
 
 	if(isfile(footstep_sounds) || istext(footstep_sounds))
@@ -150,6 +163,9 @@
 
 	var/list/prepared_steps = prepare_step(source)
 	if(isnull(prepared_steps))
+		return
+
+	if(should_cancel_footstep(source))
 		return
 
 	var/footstep_type = null

@@ -37,6 +37,9 @@
 	GLOB.human_list += src
 	ADD_TRAIT(src, TRAIT_CAN_MOUNT_HUMANS, INNATE_TRAIT)
 	ADD_TRAIT(src, TRAIT_CAN_MOUNT_CYBORGS, INNATE_TRAIT)
+#ifdef ASTRAMILITARUM
+	astra_init_human(src)
+#endif
 
 /mob/living/carbon/human/proc/setup_physiology()
 	physiology = new()

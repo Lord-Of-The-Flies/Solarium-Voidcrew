@@ -319,6 +319,10 @@
 	// treat negative args as positive
 	brute = abs(brute)
 	burn = abs(burn)
+#ifdef ASTRAMILITARUM
+	if(updating_health)
+		astra_prepare_overall_damage(src, (brute + burn) * CONFIG_GET(number/damage_multiplier))
+#endif
 
 	var/list/obj/item/bodypart/parts = get_damageable_bodyparts(required_bodytype)
 	var/update = NONE
@@ -342,9 +346,17 @@
 		parts -= picked
 
 	if(!.) // no change? no need to update anything
+#ifdef ASTRAMILITARUM
+		if(updating_health)
+			astra_finish_overall_damage(src, 0)
+#endif
 		return
 
 	if(updating_health)
 		updatehealth()
+#ifdef ASTRAMILITARUM
+		if(updating_health)
+			astra_finish_overall_damage(src, abs(.))
+#endif
 	if(update)
 		update_damage_overlays()

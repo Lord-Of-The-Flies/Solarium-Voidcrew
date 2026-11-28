@@ -1671,7 +1671,7 @@
 
 /mob/verb/view_skills()
 	set category = "IC"
-	set name = "View Skills"
+	set name = "Навыки"
 
 	mind?.print_levels(src)
 

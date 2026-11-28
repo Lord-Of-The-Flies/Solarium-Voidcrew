@@ -3,18 +3,18 @@
  * and is gained each time one is completed.
  */
 /datum/skill/fishing
-	name = "Fishing"
-	title = "Angler"
-	desc = "How empty and alone you are on this barren Earth."
-	modifiers = list(SKILL_VALUE_MODIFIER = list(1, 0, -1, -3, -5, -7, -10))
+	name = "Рыбалка"
+	title = "Рыбак"
+	desc = "Как же пусто и одиноко на этой бесплодной Земле."
+	modifiers = list(SKILL_VALUE_MODIFIER = list(1, 0, -1, -3, -5, -7, -10, -12, -14, -16, -18, -20, -22, -24, -26))
 	skill_item_path = /obj/item/clothing/head/soft/fishing_hat
 
 /datum/skill/fishing/New()
 	. = ..()
-	levelUpMessages[SKILL_LEVEL_NOVICE] = span_nicegreen("I'm starting to figure out what [name] really is! I can guess a fish size and weight at a glance.")
-	levelUpMessages[SKILL_LEVEL_APPRENTICE] = span_nicegreen("I'm getting a little better at [name]! I can tell if a fish is hungry, dying and otherwise.")
-	levelUpMessages[SKILL_LEVEL_JOURNEYMAN] = span_nicegreen("I feel like I've become quite proficient at [name]! I can tell what fishes I can catch at any given fishing spot.")
-	levelUpMessages[SKILL_LEVEL_MASTER] = span_nicegreen("I've begun to truly understand the surprising depth behind [name]. As a master [title], I can guess what I'm going to catch now!")
+	levelUpMessages[SKILL_LEVEL_NOVICE] = span_nicegreen("Я начинаю понимать, что такое «[name]»! Могу на глаз прикинуть размер и вес рыбы.")
+	levelUpMessages[SKILL_LEVEL_APPRENTICE] = span_nicegreen("Я немного улучшил навык «[name]»! Могу определить, голодна ли рыба, умирает ли она, и прочее.")
+	levelUpMessages[SKILL_LEVEL_JOURNEYMAN] = span_nicegreen("Я чувствую, что стал довольно опытным в «[name]»! Могу определить, какую рыбу можно поймать в этом месте.")
+	levelUpMessages[SKILL_LEVEL_MASTER] = span_nicegreen("Я начал понимать удивительную глубину «[name]». Как мастер-[title], я могу предсказать, что поймаю!")
 
 /datum/skill/fishing/level_gained(datum/mind/mind, new_level, old_level, silent)
 	. = ..()

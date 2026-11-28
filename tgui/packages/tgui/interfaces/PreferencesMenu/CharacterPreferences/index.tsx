@@ -5,6 +5,7 @@ import { exhaustiveCheck } from 'tgui-core/exhaustive';
 
 import { PageButton } from '../components/PageButton';
 import type { PreferencesMenuData } from '../types';
+import { ClassesPage } from './ClassesPage';
 import { LoadoutPage } from './loadout';
 import { MainPage } from './MainPage';
 import { QuirksPage } from './QuirksPage';
@@ -16,6 +17,7 @@ enum Page {
   ShipCategories,
   Species,
   Quirks,
+  Classes,
   Loadout,
 }
 
@@ -72,6 +74,10 @@ export function CharacterPreferenceWindow(props) {
       break;
     case Page.Quirks:
       pageContents = <QuirksPage />;
+      break;
+
+    case Page.Classes:
+      pageContents = <ClassesPage />;
       break;
 
     case Page.Loadout:
@@ -141,6 +147,16 @@ export function CharacterPreferenceWindow(props) {
               setPage={setCurrentPage}
             >
               Quirks
+            </PageButton>
+          </Stack.Item>
+
+          <Stack.Item grow>
+            <PageButton
+              currentPage={currentPage}
+              page={Page.Classes}
+              setPage={setCurrentPage}
+            >
+              Классы
             </PageButton>
           </Stack.Item>
         </Stack>

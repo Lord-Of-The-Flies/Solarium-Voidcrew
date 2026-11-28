@@ -200,6 +200,9 @@
 	. = ..()
 	update_appearance()
 
+/obj/vehicle/sealed/mecha/proc/get_exit_delay(mob/user)
+	return exit_delay
+
 /obj/vehicle/sealed/mecha/container_resist_act(mob/living/user)
 	if(isAI(user))
 		var/mob/living/silicon/ai/AI = user
@@ -219,7 +222,7 @@
 			return
 	to_chat(user, span_notice("You begin the ejection procedure. Equipment is disabled during this process. Hold still to finish ejecting."))
 	is_currently_ejecting = TRUE
-	if(do_after(user, has_gravity() ? exit_delay : 0 , target = src))
+	if(do_after(user, has_gravity() ? get_exit_delay(user) : 0 , target = src))
 		to_chat(user, span_notice("You exit the mech."))
 		if(cabin_sealed)
 			set_cabin_seal(user, FALSE)
