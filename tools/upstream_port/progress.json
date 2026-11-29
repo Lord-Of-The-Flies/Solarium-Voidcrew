@@ -695,7 +695,13 @@
       "pr": 471,
       "title_ru": "Метрики раунда в SQL",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "conflict_files": [
+        "tgstation.dme"
+      ],
+      "reason": "User approved unconditional metrics include before the existing ASTRAMILITARUM mission definitions block. Preserved translations and ported metric hooks to 7 translated replacements.",
+      "local_commit": "3a60a498b6a50622c9d3e4e9579f0e712df405a7",
+      "translation_submodule_commit": "e505a8b90e93a9a9eb8c1a9dc84057cd0cda97b6"
     },
     {
       "sha": "d770ee5474cacc0fe4deb3c848c834fc97e88141",
@@ -1213,8 +1219,8 @@
   "validation": {
     "command": "dm.exe -DASTRAMILITARUM -DHORUSHERESY tgstation.dme",
     "status": "passed",
-    "log": "upstream-selected-build.local.log",
-    "result": "BYOND 516.1659: 0 errors, 3 build-workflow warnings; ASTRAMILITARUM and HORUSHERESY enabled. Runtime unit tests not run.",
-    "validated_head": "d09d0164895"
+    "validated_head": "3a60a498b6a50622c9d3e4e9579f0e712df405a7",
+    "log": "upstream-selected-metrics-build.local.log",
+    "result": "BYOND 516.1659: 0 errors, 3 direct-build workflow warnings. Metric hooks match in all 7 translated replacement files. Runtime unit tests not run; live SQL migration not executed."
   }
 }
