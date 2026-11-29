@@ -97,7 +97,11 @@
       "pr": null,
       "title_ru": "Исправление изображений кораблей",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "The preview rendering fix and images already match. Retained expanded module-discovery and metadata tests; no remaining changes.",
+      "conflict_files": [
+        "tools/ship_previews/test_generate_ship_previews.py"
+      ]
     },
     {
       "sha": "63c74775c04bc7777fcda87109708f4c85004b1c",
@@ -111,14 +115,24 @@
       "pr": 277,
       "title_ru": "Управление глобальной картой",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Management already exists. Preserved typing fixes, timer selection, SSD grace argument and metric removal hook; no remaining changes.",
+      "conflict_files": [
+        "voidcrew/modules/admin/overmap_management.dm",
+        "voidcrew/modules/overmap/code/modules/overmap/dynamic_object_defines.dm",
+        "voidcrew/modules/overmap/code/modules/overmap/ship.dm"
+      ]
     },
     {
       "sha": "a1fc301ae92c8d005599ace3f15fcf1b499d90d4",
       "pr": 286,
       "title_ru": "Настройки генерации в определениях планет",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Planet definitions already exist. Preserved shared-air and plumbing test includes; no remaining changes.",
+      "conflict_files": [
+        "code/modules/unit_tests/_unit_tests.dm"
+      ]
     },
     {
       "sha": "1e82a275c7f6c1f27669235385ed720deff4f018",
@@ -174,21 +188,27 @@
       "pr": 285,
       "title_ru": "Таймер выгрузки каждой планеты",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Planet unload countdown already exists. Preserved duct and held-player cleanup tests; no remaining changes.",
+      "conflict_files": [
+        "code/modules/unit_tests/voidcrew_planet_cleanup.dm"
+      ]
     },
     {
       "sha": "8ccf943a5365cc718149e90141f477a0936274b5",
       "pr": 280,
       "title_ru": "Сохранение кораблей у связанных объектов",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Empty cherry-pick: docked ship preservation already present."
     },
     {
       "sha": "9dce73f0c24e6c344e7cae9c761e9809038d2787",
       "pr": 385,
       "title_ru": "Независимый экипаж комнат",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Empty cherry-pick: independent room crew already present."
     },
     {
       "sha": "c157b8036a55f0c92108da1b5e47da090ed36e09",
@@ -202,14 +222,20 @@
       "pr": 380,
       "title_ru": "Защита торговых аванпостов",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Empty cherry-pick: trader outpost hazard protection already present."
     },
     {
       "sha": "d9616d10f6b8aea91bad6f982155fada8ebd1ea2",
       "pr": 378,
       "title_ru": "Трубопроводы при движении корабля",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Plumbing move protection already exists. Preserved later powernet code and shared-air tests; no remaining changes.",
+      "conflict_files": [
+        "code/modules/shuttle/mobile_port/shuttle_move.dm",
+        "code/modules/unit_tests/_unit_tests.dm"
+      ]
     },
     {
       "sha": "7febd85401345028be6f8acae9efffa941cee7c4",
@@ -224,7 +250,12 @@
       "pr": 282,
       "title_ru": "Защита мобов при очистке планеты",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "956e54197de40e5dec999bcda197f30a459818ed",
+      "conflict_files": [
+        "code/modules/unit_tests/voidcrew_planet_cleanup.dm"
+      ],
+      "reason": "Preserved existing extended cleanup tests; added missing area protection to planet mob cleanup. Not yet compiled after this port."
     },
     {
       "sha": "40bf742ffeb764cc79809887e1b86022c067d984",
@@ -247,7 +278,12 @@
       "pr": 382,
       "title_ru": "Управление торговыми аванпостами",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "conflict_files": [
+        "voidcrew/modules/trade/outpost.dm"
+      ],
+      "reason": "User approved combined loading logic: single reservation with requester, machinery and orbit on success, cleanup and completion signal on failure.",
+      "local_commit": "5f68554bb792950a150d9862d8afd51f47135de2"
     },
     {
       "sha": "7b08c4317e7ff3430605aa094bbc1f3d2137caaa",
@@ -1219,8 +1255,8 @@
   "validation": {
     "command": "dm.exe -DASTRAMILITARUM -DHORUSHERESY tgstation.dme",
     "status": "passed",
-    "validated_head": "3a60a498b6a50622c9d3e4e9579f0e712df405a7",
-    "log": "upstream-selected-metrics-build.local.log",
-    "result": "BYOND 516.1659: 0 errors, 3 direct-build workflow warnings. Metric hooks match in all 7 translated replacement files. Runtime unit tests not run; live SQL migration not executed."
+    "validated_head": "5f68554bb792950a150d9862d8afd51f47135de2",
+    "log": "upstream-selected-outpost-build.local.log",
+    "result": "BYOND 516.1659: 0 errors, 3 direct-build warnings. Covers PR #282 and #382. Runtime unit tests not run."
   }
 }
