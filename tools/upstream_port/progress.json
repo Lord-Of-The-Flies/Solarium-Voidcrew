@@ -893,7 +893,48 @@
       "pr": 474,
       "title_ru": "Награды за головы и тюрьмы",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "conflict_files": [
+        "_maps/voidcrew/ship_modules/squab/mecha_paddy_cheap_frigate.dmm",
+        "_maps/voidcrew/ship_modules/squab/mecha_paddy_the_patrolboat.dmm",
+        "_maps/voidcrew/ship_modules/squab/mecha_ripley_cheap_frigate.dmm",
+        "_maps/voidcrew/ship_modules/squab/mecha_ripley_the_patrolboat.dmm",
+        "_maps/voidcrew/ship_modules/squab/medical_lab_standard.dmm",
+        "_maps/voidcrew/ship_modules/squab/mining_gear_cheap_frigate.dmm",
+        "_maps/voidcrew/ship_modules/squab/mining_gear_standard.dmm",
+        "_maps/voidcrew/ship_modules/squab/mining_gear_the_patrolboat.dmm",
+        "_maps/voidcrew/ship_modules/squab/robotics_lab_cheap_frigate.dmm",
+        "_maps/voidcrew/ship_modules/squab/robotics_lab_the_patrolboat.dmm",
+        "_maps/voidcrew/ship_modules/squab/security_director_cheap_frigate.dmm",
+        "_maps/voidcrew/ship_modules/squab/security_director_the_patrolboat.dmm",
+        "_maps/voidcrew/ship_modules/squab/security_gear_room_cheap_frigate.dmm",
+        "_maps/voidcrew/ship_modules/squab/security_gear_room_standard.dmm",
+        "_maps/voidcrew/ship_modules/squab/security_gear_room_the_patrolboat.dmm",
+        "code/game/turfs/open/water.dm",
+        "code/modules/unit_tests/voidcrew_outpost_services.dm",
+        "tgstation.dme",
+        "voidcrew/modules/player_outposts/outpost_shells.dm",
+        "voidcrew/modules/player_outposts/outpost_shield.dm",
+        "voidcrew/modules/player_outposts/player_outpost.dm",
+        "voidcrew/modules/ship_combat/research.dm",
+        "voidcrew/modules/ship_upgrades/previews/modules/squab/mining_gear.preview.json",
+        "voidcrew/modules/ship_upgrades/previews/modules/squab/security_gear_room.preview.json",
+        "voidcrew/modules/ship_upgrades/previews/squab_mecha_paddy.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_mecha_paddy_cheap_frigate.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_mecha_paddy_the_patrolboat.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_medical_lab.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_medical_lab_cheap_frigate.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_medical_lab_the_patrolboat.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_mining_gear_cheap_frigate.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_mining_gear_the_patrolboat.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_security_director_cheap_frigate.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_security_director_the_patrolboat.png",
+        "voidcrew/modules/trade/outpost_amenities.dm"
+      ],
+      "reason": "Explicit user decision: accept full upstream outpost system, maps, residents, prisons and non-raidable rules; remove old local outpost shields/shells. Preserved separately agreed Squab and unrelated fixes; activated current native bounty/mission integrations instead of stale translated copies.",
+      "outpost_strategy": "accept_upstream",
+      "partial_port": true,
+      "local_commit": "92c2f36ad935a939e2983f0fef650aa04adab94f"
     },
     {
       "sha": "216ab4450dcadf4892490844ceb82a60f8d18f7e",
@@ -1388,10 +1429,68 @@
   ],
   "preflight_note": "Initial patch checks against base_head only. Clean application is not proof of dependencies or behavior. Pending entries have not been skipped.",
   "validation": {
-    "command": "dm.exe -DASTRAMILITARUM -DHORUSHERESY tgstation.dme",
-    "status": "passed",
-    "validated_head": "d791d8f2ad8bc7941559098de7f4539dc252c0bd",
-    "log": "upstream-selected-batch-build.local.log",
-    "result": "BYOND 516.1659: 0 errors, 3 direct-build warnings. 32 asset/preview/Voidworks Python tests passed; changed Squab and nanite metadata checked. Runtime unit tests not run."
+    "status": "passed_with_existing_limits",
+    "validated_head": "92c2f36ad935a939e2983f0fef650aa04adab94f",
+    "game_build": {
+      "status": "passed",
+      "log": "upstream-selected-pr474-build-fixed.local.log",
+      "result": "BYOND 516.1659 with ASTRAMILITARUM and HORUSHERESY: 0 errors, 3 direct-build warnings"
+    },
+    "client_build": {
+      "status": "passed",
+      "log": "upstream-selected-pr474-tgui-build-fixed.local.log",
+      "result": "Rspack build succeeded after frozen-lockfile dependency installation"
+    },
+    "python_tests": {
+      "status": "passed",
+      "count": 32
+    },
+    "typescript": {
+      "status": "existing_errors",
+      "count": 19,
+      "log": "upstream-selected-pr474-tsc-fixed.local.log",
+      "note": "All remaining diagnostics are in unchanged files; no new diagnostics after dependency installation."
+    },
+    "runtime_tests": {
+      "status": "passed",
+      "count": 4,
+      "tests": {
+        "/datum/unit_test/voidcrew_outpost_level_layout": {
+          "status": 0,
+          "message": "",
+          "name": "/datum/unit_test/voidcrew_outpost_level_layout"
+        },
+        "/datum/unit_test/voidcrew_outpost_shell_contract": {
+          "status": 0,
+          "message": "",
+          "name": "/datum/unit_test/voidcrew_outpost_shell_contract"
+        },
+        "/datum/unit_test/voidcrew_bounty_board/value": {
+          "status": 0,
+          "message": "",
+          "name": "/datum/unit_test/voidcrew_bounty_board/value"
+        },
+        "/datum/unit_test/voidcrew_bounty_board/refusals": {
+          "status": 0,
+          "message": "",
+          "name": "/datum/unit_test/voidcrew_bounty_board/refusals"
+        }
+      },
+      "log_directory": "data/logs/2026/11/29/round-17.43.18",
+      "harness": "UNIT_TESTS, CBT, ASTRAMILITARUM, HORUSHERESY; 4 focused tests; normal single startup ship instead of exhaustive UNIT_TESTS fleet. Test server stopped."
+    },
+    "startup_runtime_notes": {
+      "status": "existing_atmosphere_issues_observed",
+      "messages": [
+        "addMachineryMember: empty or null machinery gasmix",
+        "return_pipenet: list index out of bounds",
+        "null.add_member()"
+      ],
+      "historical_evidence": [
+        "data/logs/2026/11/15/round-12.51.06/runtime.log",
+        "data/logs/2026/11/15/round-14.19.25/runtime.log"
+      ],
+      "note": "Same atmospheric error signatures exist before these upstream ports. Focused test results do not assert an otherwise clean startup."
+    }
   }
 }
