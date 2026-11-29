@@ -470,7 +470,10 @@
       "pr": 384,
       "title_ru": "Корабль NanoBead",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "d94c80c91e806c8910b6e63232927298012d06c0",
+      "partial_port": true,
+      "reason": "Preserved later NanoBead maps, costs, crew equipment and wiring. Added 48 missing preview PNGs referenced by existing metadata; corresponding source maps verified identical to upstream."
     },
     {
       "sha": "8ba09d367078850fa97c187dd277eff2e6f9feda",
@@ -498,14 +501,18 @@
       "pr": 430,
       "title_ru": "Удаление устаревших ресурсов Squab",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "9dd633f90978e617bc911559b78c6f04085e35b2",
+      "partial_port": true,
+      "reason": "Deleted only unreferenced legacy Squab hull. Retained four active standard module previews incorrectly matched as rename/delete."
     },
     {
       "sha": "093d9cc16c765143089e0fdc7ebdf67378f9120e",
       "pr": 412,
       "title_ru": "Порталы арены Pandora",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Empty cherry-pick: Pandora portals already fixed."
     },
     {
       "sha": "94705be98dea3b63000ff3753ccdab1190790bc2",
@@ -533,14 +540,23 @@
       "pr": 432,
       "title_ru": "Проверка ссылок на карты и превью",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Asset checks already exist; retained missing-submodule handling, split metadata support, extended tests and Russian CI steps.",
+      "conflict_files": [
+        ".github/workflows/ci_suite.yml",
+        "tools/ci/check_ship_assets.py",
+        "tools/ci/test_ship_assets.py"
+      ]
     },
     {
       "sha": "04a9129de9bc49d9ccb9d0a7a0c9b544505ea007",
       "pr": 431,
       "title_ru": "Разделение метаданных превью",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "95f914946c84fd6744f9936e0a40e2368fc7340f",
+      "partial_port": true,
+      "reason": "Preserved current split metadata and migrated 3 local Squab hull entries before deleting the legacy manifest; regenerated 3 hull previews and verified complete key coverage."
     },
     {
       "sha": "3df62c707e064721a01edbd428c101818d9f82eb",
@@ -554,7 +570,11 @@
       "pr": 406,
       "title_ru": "Меньше неиспользуемых z-уровней",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Zone packing fix already exists; preserved combined outpost loader and requester.",
+      "conflict_files": [
+        "voidcrew/modules/trade/outpost.dm"
+      ]
     },
     {
       "sha": "0d5a088ad86a9de62fd7753192727d8c13527c49",
@@ -596,7 +616,11 @@
       "pr": 409,
       "title_ru": "Улучшение брони сохраняет защиту",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Armor rating fix already exists; retained additional unit test includes and wrappers.",
+      "conflict_files": [
+        "code/modules/unit_tests/_unit_tests.dm"
+      ]
     },
     {
       "sha": "f405b3709cafeb6862d4d4d72cd8ea983bd86cb9",
@@ -617,14 +641,21 @@
       "pr": 414,
       "title_ru": "Ящики не поглощают колонны головоломок",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "d2dc6338ce4cd17f47734d8293653da7d59a6371",
+      "partial_port": true,
+      "reason": "Pillar protection already present; added missing include for existing regression test."
     },
     {
       "sha": "a5b95657a6724cef0b5cae4da2d19a1e4990c18d",
       "pr": 435,
       "title_ru": "Очистка добычи из вентиляции",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Duct cleanup already exists; preserved async teardown.",
+      "conflict_files": [
+        "code/modules/unit_tests/voidcrew_planet_cleanup.dm"
+      ]
     },
     {
       "sha": "234c8616385ff09b693f0b8c22445ac4c133ba0b",
@@ -666,14 +697,27 @@
       "pr": 439,
       "title_ru": "Объединение интерфейсов нанитов",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "f59d48fff04465faa3fb813786b4417e244533ba",
+      "partial_port": true,
+      "reason": "Main merged nanite UI already present; removed 4 obsolete machines from 2 themed Squab labs. Regenerated previews later matched existing files."
     },
     {
       "sha": "b5cce6944733f99c5cfe9f6e236820470af91d1d",
       "pr": 456,
       "title_ru": "Свежесть превью проверяется в CI",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Retained Russian CI and current maps. Regenerated 6 nanite previews and checked source hashes; output identical to existing files, no new changes.",
+      "conflict_files": [
+        ".github/workflows/ci_suite.yml",
+        "voidcrew/modules/ship_upgrades/previews/modules/nanobead/nanites_north.preview.json",
+        "voidcrew/modules/ship_upgrades/previews/modules/nanobead/nanites_south.preview.json",
+        "voidcrew/modules/ship_upgrades/previews/nanobead_nanites_north_dark.png",
+        "voidcrew/modules/ship_upgrades/previews/nanobead_nanites_north_standard.png",
+        "voidcrew/modules/ship_upgrades/previews/nanobead_nanites_south_dark.png",
+        "voidcrew/modules/ship_upgrades/previews/nanobead_nanites_south_standard.png"
+      ]
     },
     {
       "sha": "f76adea8381dea273d21178b5cc8bf972964c489",
@@ -715,7 +759,8 @@
       "pr": 434,
       "title_ru": "Убран demoralizer из Infiltrator MOD",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "04d508ac24a856279f64a58ddde9517df1728045"
     },
     {
       "sha": "8f3588270376f6a41671bbbf172a5fb05e55d672",
@@ -736,14 +781,16 @@
       "pr": 428,
       "title_ru": "Автоматические стопки экстрактов слаймов",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "35b9ae232090ebb3f965020bc0bb3c1ff2125d28"
     },
     {
       "sha": "764d8efb46f857db9010bfaf015f7b10acbc94ba",
       "pr": 418,
       "title_ru": "Топливо для двигателей Phalanx",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "1e63d2ee0379b643571b10cc768b178a1f14a98e"
     },
     {
       "sha": "8dab80ed5b3d3f405d97c49011edcf730fef5223",
@@ -757,14 +804,24 @@
       "pr": 445,
       "title_ru": "Безопасная генерация глобальной карты",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Safe zone generation already exists; preserved equivalent Russian onboarding text.",
+      "conflict_files": [
+        "tgui/packages/voidcrew_tgui/interfaces/OrientationBriefing.tsx",
+        "voidcrew/modules/onboarding/first_time_notice.dm",
+        "voidcrew/modules/onboarding/orientation.dm"
+      ]
     },
     {
       "sha": "e43d106a7d16566c0dc419b2fb236c8c65208199",
       "pr": 458,
       "title_ru": "Версия совместимости Voidworks",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Compatibility version already exists; retained later CI documentation.",
+      "conflict_files": [
+        "tools/voidworks/README.md"
+      ]
     },
     {
       "sha": "eba234a248d9d7231f194c2d880d4958797120de",
@@ -778,14 +835,22 @@
       "pr": 436,
       "title_ru": "CI проверяет модульность",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Modularization checks already exist; retained Russian step names and stream_update trigger.",
+      "conflict_files": [
+        ".github/workflows/modularization.yml"
+      ]
     },
     {
       "sha": "7c4f0ff98aed3df0f17c57db413319248463fdee",
       "pr": 460,
       "title_ru": "Напоминание о версии Voidworks",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Voidworks reminder already exists; retained Russian CI steps.",
+      "conflict_files": [
+        ".github/workflows/ci_suite.yml"
+      ]
     },
     {
       "sha": "fffb6f2d001a90dd985a0d3139b5a81c22a5e5c7",
@@ -812,14 +877,16 @@
       "pr": 475,
       "title_ru": "Загрузка ресурсов BYOND по запросу",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "ab2f8dc04ec7a3392d004ee3e178bdf6ded36fed"
     },
     {
       "sha": "e547c209151cce3360d2ce9760e2126feecae744",
       "pr": 476,
       "title_ru": "Корабельные оповещения только рядом с кораблём",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "d791d8f2ad8bc7941559098de7f4539dc252c0bd"
     },
     {
       "sha": "69c0323cb087cbee092293e816fa8698c3aa0ac0",
@@ -1323,8 +1390,8 @@
   "validation": {
     "command": "dm.exe -DASTRAMILITARUM -DHORUSHERESY tgstation.dme",
     "status": "passed",
-    "validated_head": "ed5624c6eafd884d94ca91f17c0aaebd27eee38d",
-    "log": "upstream-selected-squab-build.local.log",
-    "result": "BYOND 516.1659: 0 errors, 3 direct-build warnings. Covers NPC fix and selective Squab port. Six map layouts/original objects preserved; six previews rendered and hashes checked; 10 preview-generator tests passed. Runtime unit tests not run."
+    "validated_head": "d791d8f2ad8bc7941559098de7f4539dc252c0bd",
+    "log": "upstream-selected-batch-build.local.log",
+    "result": "BYOND 516.1659: 0 errors, 3 direct-build warnings. 32 asset/preview/Voidworks Python tests passed; changed Squab and nanite metadata checked. Runtime unit tests not run."
   }
 }
