@@ -941,147 +941,195 @@
       "pr": 461,
       "title_ru": "Ограничения разрастания кудзу",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "2c19d7bf5c42d5437c69e5651f94b7d9f25279c7",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "6f07457153b78f266b1cca806e4632880586ea76",
       "pr": 462,
       "title_ru": "Кучки экстрактов и потоки воздуха",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "640a54cdc71248aafd3eb499445d50a842a3dd7f",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "9f9c4bf0c5fbf017096c88f942662500c0ca1a6c",
       "pr": 452,
       "title_ru": "Свободное пространство перед оружием и двигателями",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "147fac11990645a02567f8e0505d3326221a4984",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "df1ac9314f6062b0f226fbe2b28646ef03165b9f",
       "pr": 473,
       "title_ru": "Строительный дрон управляется кликами",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "9346d353642ec78df1499fc9a9ee8bb1dd0a8688",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "c4cb98c9e8c474b656cc31c7784d8ca62ad473d0",
       "pr": 463,
       "title_ru": "Нет телепортации между зонами",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "316e544db55fb30228a0b325acfc1270748158dc",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "e49fd3a3588cdd6bf0c1717b6961881bbd58b7e5",
       "pr": 465,
       "title_ru": "Места в ангаре только для своего экипажа",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "5a0429919e763c781613e737364b0c1925b3d06b",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "779fd6d0889cc6e372b4a3355f9c385ea51de6da",
       "pr": 469,
       "title_ru": "Настенные шкафчики",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "21c977b27a7c38c345a58b23baa0fc9316f8717a",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "87500ffe979bff1e13a5a58ca803aa765e380e3d",
       "pr": 400,
       "title_ru": "Удобства для шахтёров",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "74369c04be8e483f9e31922350616b3c22eeb9ef",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "691d662bca16269e47470c7fd6d48ce4ec159204",
       "pr": 379,
       "title_ru": "Откат ослаблений мехов",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "924663f5b994a04837e39d77e40397c11cc108db",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "8589fd4b41185a4038bb3274cae09d63fddedd30",
       "pr": 390,
       "title_ru": "Авианосец класса Hiryu",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "fdbb7594e8351941f710594775d0ad10f5c53ad1",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "56c04a2d90292ebefa227b62e0b958d2820fc2ee",
       "pr": 429,
       "title_ru": "Модульный Bogatyr",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "0b671e80e646f58ba302c11adc1d47c0d692355d",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "a99840546ff3052097ffc135676d43309a161983",
       "pr": 479,
       "title_ru": "Ошибки Bogatyr и NanoBead",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "4d11d9b87845c3b8227a984704f5645c814a519f",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "ad91c9fd2ce2c674ccdb6d53a44685b9d75c16d5",
       "pr": 480,
       "title_ru": "Атмосферные группы при утечке в космос",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "bb698157287be6a55a1b01f1a753c6e06298a6c4",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "666c321c3bd5eba4c3a2746ba99b6ef7d4975931",
       "pr": 478,
       "title_ru": "Проверка выхода из служебной комнаты",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "ed9a7f9b91a1e602ecd11eb871b8487161e15d0c",
+      "reason": "Applied after PR 474; batch game build and 32 resource tests passed together with PR 433."
     },
     {
       "sha": "854464120c66b2b08229ef5bc477e9227906c0b4",
       "pr": 433,
       "title_ru": "Модульность кода Voidcrew",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "reason": "User approved combining wanted cards with Russian UI and broadcasts; retained Solarium constructor, test wrappers, return contracts and Horusheresy import compatibility.",
+      "local_commit": "f0e2cde7276e2373464df0fb3978a453b3ee8146"
     },
     {
       "sha": "3893bf3b899cf73c9650408ac5ed4a4ed07da19e",
       "pr": 477,
       "title_ru": "Джетпаки в гиперпространстве",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "9c902e8acc8",
+      "reason": "Applied cleanly after PR 433; next batch build pending."
     },
     {
       "sha": "1bc8975beb458b73b7a9b74177190634a3858959",
       "pr": 483,
       "title_ru": "Исправление PNG-файла",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "27e677118ef",
+      "reason": "Applied cleanly after PR 433; next batch build pending."
     },
     {
       "sha": "0c87384b55294dc7348f83bbd3fddd9427d136de",
       "pr": 481,
       "title_ru": "Дополнительная модульность всего форка",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "c456c1328d1",
+      "reason": "Applied with existing Solarium behavior preserved; PR 481 game/UI builds passed; later batch validation pending."
     },
     {
       "sha": "fa1ee7e41c0ce07d6265239562fcbc2d6605e033",
       "pr": 486,
       "title_ru": "Переключатель маркеров экипажа",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "45271788b09",
+      "reason": "Applied with existing Solarium behavior preserved; PR 481 game/UI builds passed; later batch validation pending."
     },
     {
       "sha": "10f6ddab7a60cf277e9c8c1ec9e7fe03d3f4a1f0",
       "pr": 490,
       "title_ru": "Исправления кораблей Bogatyr и Hiryu",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "97d2fda91e2",
+      "reason": "Applied with existing Solarium behavior preserved; PR 481 game/UI builds passed; later batch validation pending."
     },
     {
       "sha": "9c25b21b4ba71602aab27c0e16ee47c394167cd0",
       "pr": 488,
       "title_ru": "Баланс шестичасового раунда",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "reason": "User chose upstream gear balance while retaining custom Squab themes and map layouts. Updated three security director variants and renders; synchronized 27 active translated APIs in Astramilitarum d0db7a4.",
+      "validation": {
+        "ui_build": "passed: upstream-selected-pr488-tgui-build.local.log",
+        "helper_tests": "164 tests: passed, 1 skipped",
+        "game_build": "passed: upstream-selected-pr488-build-fixed.local.log",
+        "asset_checks": "Existing Squab registration/alias/preview inconsistencies reported; see upstream-selected-pr488-assets.local.log"
+      },
+      "local_commit": "c9ce5bd86f752c7a664e45894f755b31b89407a0"
     },
     {
       "sha": "bb1591023b2e13e518f596df1d4368935bcc754b",
@@ -1430,25 +1478,27 @@
   "preflight_note": "Initial patch checks against base_head only. Clean application is not proof of dependencies or behavior. Pending entries have not been skipped.",
   "validation": {
     "status": "passed_with_existing_limits",
-    "validated_head": "92c2f36ad935a939e2983f0fef650aa04adab94f",
+    "validated_head": "c9ce5bd86f752c7a664e45894f755b31b89407a0",
     "game_build": {
       "status": "passed",
-      "log": "upstream-selected-pr474-build-fixed.local.log",
+      "log": "upstream-selected-pr488-build-fixed.local.log",
       "result": "BYOND 516.1659 with ASTRAMILITARUM and HORUSHERESY: 0 errors, 3 direct-build warnings"
     },
     "client_build": {
       "status": "passed",
-      "log": "upstream-selected-pr474-tgui-build-fixed.local.log",
+      "log": "upstream-selected-pr488-tgui-build.local.log",
       "result": "Rspack build succeeded after frozen-lockfile dependency installation"
     },
     "python_tests": {
       "status": "passed",
-      "count": 32
+      "count": 164,
+      "skipped": 1,
+      "note": "Includes new gear rating/catalog tests; tests exercised helpers, not a clean-tree asset validation while Squab conflicts remain."
     },
     "typescript": {
       "status": "existing_errors",
       "count": 19,
-      "log": "upstream-selected-pr474-tsc-fixed.local.log",
+      "log": "upstream-selected-pr433-types.local.log",
       "note": "All remaining diagnostics are in unchanged files; no new diagnostics after dependency installation."
     },
     "runtime_tests": {
@@ -1477,7 +1527,8 @@
         }
       },
       "log_directory": "data/logs/2026/11/29/round-17.43.18",
-      "harness": "UNIT_TESTS, CBT, ASTRAMILITARUM, HORUSHERESY; 4 focused tests; normal single startup ship instead of exhaustive UNIT_TESTS fleet. Test server stopped."
+      "harness": "UNIT_TESTS, CBT, ASTRAMILITARUM, HORUSHERESY; 4 focused tests; normal single startup ship instead of exhaustive UNIT_TESTS fleet. Test server stopped.",
+      "note": "These four passing runtime results cover PR 474 only. Later runtime tests are blocked by the UNIT_TESTS compile error."
     },
     "startup_runtime_notes": {
       "status": "existing_atmosphere_issues_observed",
@@ -1491,6 +1542,11 @@
         "data/logs/2026/11/15/round-14.19.25/runtime.log"
       ],
       "note": "Same atmospheric error signatures exist before these upstream ports. Focused test results do not assert an otherwise clean startup."
+    },
+    "runtime_test_build": {
+      "status": "failed",
+      "log": "upstream-selected-pr433-smoke-build.local.log",
+      "error": "voidcrew/modules/player_outposts/outpost_network.dm:118: loc_connections: invalid variable; runtime tests not run for PR 433"
     }
   }
 }
