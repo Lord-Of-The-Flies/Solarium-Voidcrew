@@ -290,7 +290,8 @@
       "pr": 388,
       "title_ru": "Обновление превью Kilo и Scarab",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "326f08d9087ddfe81dfcd78f42f2d7ac9160db56"
     },
     {
       "sha": "f772848c78df6bddf1f971a333863e8f077663d8",
@@ -304,21 +305,27 @@
       "pr": 397,
       "title_ru": "Превью модулей из Workshop",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Workshop preview support already exists; preserved split metadata tests.",
+      "conflict_files": [
+        "tools/ship_previews/test_generate_ship_previews.py"
+      ]
     },
     {
       "sha": "aa71c4ef13509b60305eb93be7f7bbca4f0ea139",
       "pr": 395,
       "title_ru": "Направление полов в модулях",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Empty cherry-pick; mapped floor directions already preserved."
     },
     {
       "sha": "530c603d1fc631973096935a333585a98bf3cb2a",
       "pr": 288,
       "title_ru": "NPC не отступают между выстрелами",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "ca4d745361fc7c125ada65d52ae992d134ead9ea"
     },
     {
       "sha": "5267d0af7189903a0267287df4ad10e7053a28a0",
@@ -332,28 +339,45 @@
       "pr": 392,
       "title_ru": "Очистка руин после загрузки",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Ruin timers already exist; preserved async teardown in Destroy.",
+      "conflict_files": [
+        "code/modules/unit_tests/voidcrew_ruin_cleanup.dm"
+      ]
     },
     {
       "sha": "5f0fd85f59d11c6f41f1a817b212438df27444b1",
       "pr": 396,
       "title_ru": "Турели аванпостов против фауны",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Turret targeting already exists; preserved timed aggressor marks and expiry tests.",
+      "conflict_files": [
+        "code/modules/unit_tests/voidcrew_outpost_turret_targeting.dm"
+      ]
     },
     {
       "sha": "77807e2e8698f495c0e842eac524329a5bae3afc",
       "pr": 401,
       "title_ru": "Возрождение без задержки в нейтральной зоне",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Neutral zone respawn already exists; preserved Russian messages and later death/ghost timing fixes.",
+      "conflict_files": [
+        "voidcrew/edits/mobs/ghost_respawn.dm",
+        "voidcrew/edits/mobs/green_zone_respawn.dm"
+      ]
     },
     {
       "sha": "e91c13c8f14eab037cfcba3b76e6070e0d1b88f4",
       "pr": 398,
       "title_ru": "Проверка серверов R&D на картах",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Research server validation already exists; preserved Russian CI labels and additional checks.",
+      "conflict_files": [
+        ".github/workflows/ci_suite.yml"
+      ]
     },
     {
       "sha": "deea2ecfa9724575a412913edd96b8259c7b5b46",
@@ -367,14 +391,19 @@
       "pr": 403,
       "title_ru": "Истечение меток агрессоров",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Empty cherry-pick; aggressor expiry already exists."
     },
     {
       "sha": "7e09a6be3e43b10e350873d9dd804f519e7d4349",
       "pr": 399,
       "title_ru": "Комплект R&D в виде flatpack",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "already_present_with_local_changes",
+      "reason": "Research flatpack kit already exists; preserved respawn timer test include.",
+      "conflict_files": [
+        "code/modules/unit_tests/_unit_tests.dm"
+      ]
     },
     {
       "sha": "13088b8e0ec1e256502bf3664b7e0818d57d2794",
@@ -395,7 +424,46 @@
       "pr": 293,
       "title_ru": "Фрегат класса Squab",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "conflict_files": [
+        "_maps/voidcrew/ship_modules/squab/mecha_paddy_cheap_frigate.dmm",
+        "_maps/voidcrew/ship_modules/squab/mecha_paddy_the_patrolboat.dmm",
+        "_maps/voidcrew/ship_modules/squab/mecha_ripley_cheap_frigate.dmm",
+        "_maps/voidcrew/ship_modules/squab/mecha_ripley_the_patrolboat.dmm",
+        "_maps/voidcrew/ship_modules/squab/mining_gear_cheap_frigate.dmm",
+        "_maps/voidcrew/ship_modules/squab/mining_gear_the_patrolboat.dmm",
+        "_maps/voidcrew/ship_modules/squab/nanite_lab.dmm",
+        "_maps/voidcrew/ship_modules/squab/robotics_lab_cheap_frigate.dmm",
+        "_maps/voidcrew/ship_modules/squab/robotics_lab_the_patrolboat.dmm",
+        "_maps/voidcrew/ship_modules/squab/security_director_cheap_frigate.dmm",
+        "_maps/voidcrew/ship_modules/squab/security_director_the_patrolboat.dmm",
+        "_maps/voidcrew/ship_modules/squab/security_gear_room_cheap_frigate.dmm",
+        "_maps/voidcrew/ship_modules/squab/security_gear_room_the_patrolboat.dmm",
+        "_maps/voidcrew/ships/ship_nanotrasen_squab.dmm",
+        "tgstation.dme",
+        "voidcrew/mapping/shuttles/nanotrasen/squab.dm",
+        "voidcrew/modules/ship_upgrades/previews/manifest.json",
+        "voidcrew/modules/ship_upgrades/previews/ship_squab_a.png",
+        "voidcrew/modules/ship_upgrades/previews/ship_squab_b.png",
+        "voidcrew/modules/ship_upgrades/previews/ship_squab_c.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_mecha_paddy_cheap_frigate.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_mecha_paddy_the_patrolboat.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_medical_lab_cheap_frigate.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_medical_lab_the_patrolboat.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_mining_gear_cheap_frigate.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_mining_gear_the_patrolboat.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_nanite_lab.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_nanite_lab_cheap_frigate.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_nanite_lab_the_patrolboat.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_security_director_cheap_frigate.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_security_director_the_patrolboat.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_security_gear_room_cheap_frigate.png",
+        "voidcrew/modules/ship_upgrades/previews/squab_security_gear_room_the_patrolboat.png",
+        "voidcrew/modules/ship_upgrades/ships/squab.dm"
+      ],
+      "reason": "User approved selective map port. Preserved local Squab cost, suffixes, docking, themes, equipment and nanite fixes. Added only upstream atmospheric and power connectors to 6 existing mining/security maps; regenerated corresponding previews. Grid, connector and original content preservation checks plus 10 preview-generator tests passed.",
+      "local_commit": "ed5624c6eafd884d94ca91f17c0aaebd27eee38d",
+      "partial_port": true
     },
     {
       "sha": "2de70aec193019fcc36fbc0a3fe4458893c0d3d2",
@@ -1255,8 +1323,8 @@
   "validation": {
     "command": "dm.exe -DASTRAMILITARUM -DHORUSHERESY tgstation.dme",
     "status": "passed",
-    "validated_head": "5f68554bb792950a150d9862d8afd51f47135de2",
-    "log": "upstream-selected-outpost-build.local.log",
-    "result": "BYOND 516.1659: 0 errors, 3 direct-build warnings. Covers PR #282 and #382. Runtime unit tests not run."
+    "validated_head": "ed5624c6eafd884d94ca91f17c0aaebd27eee38d",
+    "log": "upstream-selected-squab-build.local.log",
+    "result": "BYOND 516.1659: 0 errors, 3 direct-build warnings. Covers NPC fix and selective Squab port. Six map layouts/original objects preserved; six previews rendered and hashes checked; 10 preview-generator tests passed. Runtime unit tests not run."
   }
 }
