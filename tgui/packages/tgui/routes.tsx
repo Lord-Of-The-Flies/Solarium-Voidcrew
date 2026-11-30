@@ -6,7 +6,7 @@
 
 // Solarium: private Horusheresy interfaces take precedence when available.
 import { loadInterface as loadSolariumInterface } from 'solarium_tgui';
-// VOIDCREW EDIT: SOLARIUM - resolve ported ERP windows before public interfaces.
+// SOLARIUM EDIT: resolve ported ERP windows before public interfaces.
 import { loadInterface as loadErpInterface } from 'solarium_erp';
 // voidcrew edit - modular tgui
 import { loadInterface } from '../voidcrew_tgui';
@@ -57,7 +57,7 @@ function RefreshingWindow() {
   );
 }
 
-// VOIDCREW EDIT START: embedded lobby loading must not change skin geometry.
+// SOLARIUM EDIT START: embedded lobby loading must not change skin geometry.
 // Embedded skin controls must never mount Window, including during a refresh:
 // Window restores popup geometry (400x600) onto Byond.windowId.
 function EmbeddedLobbyLoading() {
@@ -68,13 +68,13 @@ function EmbeddedLobbyLoading() {
   );
 }
 
-// VOIDCREW EDIT END
+// SOLARIUM EDIT END
 
 // Get the component for the current route
 export function getRoutedComponent() {
   const { suspended, config } = useBackend();
   const { kitchenSink = false } = useDebug();
-  // VOIDCREW EDIT START: keep loading and suspended states inside the lobby control.
+  // SOLARIUM EDIT START: keep loading and suspended states inside the lobby control.
   const embeddedLobby =
     config?.interface?.name === 'LobbyTerminal' ||
     Byond.windowId === 'lobby_browser' ||
@@ -84,7 +84,7 @@ export function getRoutedComponent() {
     return EmbeddedLobbyLoading;
   }
 
-  // VOIDCREW EDIT END
+  // SOLARIUM EDIT END
 
   if (suspended) {
     return SuspendedWindow;
@@ -115,7 +115,7 @@ export function getRoutedComponent() {
     try {
       // voidcrew edit - modular TGUI
       esModule =
-        // VOIDCREW EDIT: SOLARIUM - ERP windows follow the existing private interface layer.
+        // SOLARIUM EDIT: ERP windows follow the existing private interface layer.
         loadSolariumInterface(interfacePath) ||
         loadErpInterface(interfacePath) ||
         loadInterface(interfacePath);

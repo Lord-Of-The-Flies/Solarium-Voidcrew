@@ -21,6 +21,40 @@ class MarkerTests(unittest.TestCase):
     def test_unmarked_edit_fails(self):
         self.assertTrue(self.violations('/obj/example\n\tvalue = 1\n', '/obj/example\n\tvalue = 2\n'))
 
+    def test_solarium_inline_and_preceding_markers(self):
+        for marker in ['SOL EDIT', 'SOLARIUM EDIT', 'sol edit']:
+            with self.subTest(marker=marker):
+                self.assertFalse(self.violations('', f'call() // {marker}: local hook\n'))
+                self.assertFalse(self.violations('', f'// {marker}: local hook\ncall()\n'))
+                self.assertTrue(self.violations('', f'// {marker}: local hook\ncall()\nunmarked()\n'))
+
+    def test_solarium_block_variants(self):
+        for marker in ['SOL EDIT', 'SOLARIUM EDIT']:
+            for opening in ['START', 'BEGIN', 'ADDITION START']:
+                with self.subTest(marker=marker, opening=opening):
+                    self.assertFalse(self.violations('', f'// {marker} {opening}\none()\ntwo()\n// {marker} END\n'))
+            self.assertFalse(self.violations('', f'// START {marker}\none()\n// END {marker}\n'))
+
+    def test_sol_is_an_alias_for_solarium(self):
+        self.assertFalse(self.violations('', '// SOL EDIT START\none()\n// SOLARIUM EDIT END\n'))
+
+    def test_different_origins_cannot_close_each_others_blocks(self):
+        for opening, closing in [('VOIDCREW', 'SOLARIUM'), ('SOL', 'VOIDCREW')]:
+            result = self.violations('', f'// {opening} EDIT START\none()\n// {closing} EDIT END\n')
+            self.assertEqual(len([f for f in result if f.message.startswith(('END marker', 'START/BEGIN marker'))]), 2)
+
+    def test_nested_origins_keep_their_own_boundaries(self):
+        source = '// VOIDCREW EDIT START\none()\n// SOL EDIT START\ntwo()\n// SOLARIUM EDIT END\n// VOIDCREW EDIT END\n'
+        self.assertFalse(self.violations('', source))
+
+    def test_solarium_deletion_explanation(self):
+        self.assertFalse(self.violations('removed()\n', '// SOLARIUM EDIT: obsolete hook removed\n'))
+
+    def test_solarium_marker_inside_strings_is_not_coverage(self):
+        for marker in ['SOL EDIT', 'SOLARIUM EDIT']:
+            self.assertTrue(self.violations('', f'value = "// {marker}"\n'))
+            self.assertTrue(self.violations('', f'// {marker} START\nunmarked()\n'))
+
     def test_inline_marker_covers_one_line(self):
         self.assertFalse(self.violations('/obj/example\n\tvalue = 1\n', '/obj/example\n\tvalue = 2 // VOIDCREW EDIT: enable the feature\n'))
 

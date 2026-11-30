@@ -87,7 +87,7 @@
 	if (blocks_emissive != EMISSIVE_BLOCK_NONE && limb)
 		images += emissive_blocker(images[1].icon, images[1].icon_state, limb, layer = images[1].layer, alpha = images[1].alpha)
 
-// VOIDCREW EDIT START: ERP integration is optional; preserve standalone builds.
+// SOLARIUM EDIT START: ERP integration is optional; preserve standalone builds.
 #if defined(ASTRAMILITARUM) && defined(HORUSHERESY)
 	// ERP port: per-color-layer emissive overlays
 	if (sprite_datum.uses_emissives && islist(saved_emissives))
@@ -102,7 +102,7 @@
 			images += glow
 
 #endif
-// VOIDCREW EDIT END
+// SOLARIUM EDIT END
 	return images
 
 ///Completely random image and color generation (obeys what a player can choose from)
@@ -150,13 +150,13 @@
 /datum/bodypart_overlay/mutant/proc/get_cached_icon_states()
 	if (!sprite_datum?.icon)
 		return null
-// VOIDCREW EDIT START: ERP integration is optional; preserve standalone builds.
+// SOLARIUM EDIT START: ERP integration is optional; preserve standalone builds.
 #if defined(ASTRAMILITARUM) && defined(HORUSHERESY)
 	var/list/state_cache = SSaccessories.cached_mutant_icon_files
 #else
 	var/static/list/state_cache = list()
 #endif
-// VOIDCREW EDIT END
+// SOLARIUM EDIT END
 	var/list/cached_states = state_cache[sprite_datum.icon]
 	if (!islist(cached_states))
 		cached_states = icon_states(new /icon(sprite_datum.icon))
@@ -265,7 +265,7 @@
 
 /// ERP port: the skyrat/bubber sprite accessory registry, keyed by feature key then accessory name
 /datum/bodypart_overlay/mutant/proc/get_feature_registry()
-// VOIDCREW EDIT START: ERP integration is optional; preserve standalone builds.
+// SOLARIUM EDIT START: ERP integration is optional; preserve standalone builds.
 #if defined(ASTRAMILITARUM) && defined(HORUSHERESY)
 	if(!islist(SSaccessories.sprite_accessories))
 		return null
@@ -273,7 +273,7 @@
 #else
 	return null
 #endif
-// VOIDCREW EDIT END
+// SOLARIUM EDIT END
 
 ///Give the organ its color. Force will override the existing one.
 /datum/bodypart_overlay/mutant/proc/inherit_color(obj/item/bodypart/bodypart_owner, force)
