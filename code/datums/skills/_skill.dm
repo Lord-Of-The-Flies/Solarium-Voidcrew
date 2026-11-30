@@ -4,8 +4,8 @@ GLOBAL_LIST_INIT(skill_types, subtypesof(/datum/skill))
 	var/name = "Skilling"
 	var/title = "Skiller"
 	var/desc = "the art of doing things"
-	///Dictionary of modifier type - list of modifiers (indexed by level). 15 entries in each list for all 15 skill levels.
-	var/modifiers = list(SKILL_SPEED_MODIFIER = list(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)) //Dictionary of modifier type - list of modifiers (indexed by level). 15 entries in each list for all 15 skill levels.
+	///Dictionary of modifier type - list of modifiers (indexed by level). 7 entries in each list for all 7 skill levels.
+	var/modifiers = list(SKILL_SPEED_MODIFIER = list(1, 1, 1, 1, 1, 1, 1)) //Dictionary of modifier type - list of modifiers (indexed by level). 7 entries in each list for all 7 skill levels.
 	///List Path pointing to the skill item reward that will appear when a user finishes leveling up a skill
 	var/skill_item_path
 	///List associating different messages that appear on level up with different levels
@@ -22,36 +22,20 @@ GLOBAL_LIST_INIT(skill_types, subtypesof(/datum/skill))
  */
 /datum/skill/New()
 	. = ..()
-	levelUpMessages = list(span_nicegreen("Что вообще такое [name]? Сообщите админу, если увидите это сообщение."),
-	span_nicegreen("Я начинаю понимать, что такое [name]!"),
-	span_nicegreen("Я немного улучшил навык «[name]»!"),
-	span_nicegreen("Я заметно улучшил навык «[name]»!"),
-	span_nicegreen("Я чувствую, что стал довольно опытным в «[name]»!"),
-	span_nicegreen("После долгой практики я начал понимать тонкости и удивительную глубину «[name]». Теперь я считаю себя мастером-[title]."),
-	span_nicegreen("Я достиг уровня грандмастера в «[name]». Мои навыки вызывают уважение."),
-	span_nicegreen("Я стал ветераном «[name]». Опыт превращается в чутьё."),
-	span_nicegreen("Я достиг уровня чемпиона в «[name]». Мало кто может сравниться со мной."),
-	span_nicegreen("Я стал героем «[name]». Моё мастерство вдохновляет окружающих."),
-	span_nicegreen("Мои навыки «[name]» достигли мифического уровня. Легенды не врут."),
-	span_nicegreen("Я постиг эпические глубины «[name]». Обыденное для меня — чудо для других."),
-	span_nicegreen("Я достиг уровня парагона в «[name]». Совершенство становится привычкой."),
-	span_nicegreen("Я превзошёл человеческие пределы в «[name]». Трансцендентность близка."),
-	span_nicegreen("Невероятными усилиями я достиг вершины в «[name]». Наконец-то я могу считать себя легендарным [title]!") )
-	levelDownMessages = list(span_nicegreen("Я каким-то образом полностью утратил понимание «[name]». Сообщите админу, если увидите это."),
-	span_nicegreen("Я начинаю забывать, что такое «[name]». Нужно больше практики..."),
-	span_nicegreen("Я немного ухудшил навык «[name]». Нужно продолжать практиковаться..."),
-	span_nicegreen("Я немного ухудшил навык «[name]»..."),
-	span_nicegreen("Я теряю опыт в «[name]»..."),
-	span_nicegreen("Я чувствую, что теряю мастерство в «[name]»."),
-	span_nicegreen("Я чувствую, что мои навыки «[name]» уровня грандмастера ухудшились."),
-	span_nicegreen("Я теряю ветеранскую форму в «[name]»."),
-	span_nicegreen("Я больше не чувствую себя чемпионом в «[name]»."),
-	span_nicegreen("Героический блеск «[name]» тускнеет."),
-	span_nicegreen("Мифическая глубина «[name]» ускользает от меня."),
-	span_nicegreen("Эпическое мастерство «[name]» становится воспоминанием."),
-	span_nicegreen("Уровень парагона в «[name]» больше не поддерживается."),
-	span_nicegreen("Я больше не трансцендентен в «[name]»."),
-	span_nicegreen("Я чувствую, что мои легендарные навыки «[name]» ухудшились. Потребуется интенсивная тренировка, чтобы восстановить их.") )
+	levelUpMessages = list(span_nicegreen("What the hell is [name]? Tell an admin if you see this message."), //This first index shouldn't ever really be used
+	span_nicegreen("I'm starting to figure out what [name] really is!"),
+	span_nicegreen("I'm getting a little better at [name]!"),
+	span_nicegreen("I'm getting much better at [name]!"),
+	span_nicegreen("I feel like I've become quite proficient at [name]!"),
+	span_nicegreen("After lots of practice, I've begun to truly understand the intricacies and surprising depth behind [name]. I now consider myself a master [title]."),
+	span_nicegreen("Through incredible determination and effort, I've reached the peak of my [name] abiltities. I'm finally able to consider myself a legendary [title]!") )
+	levelDownMessages = list(span_nicegreen("I have somehow completely lost all understanding of [name]. Please tell an admin if you see this."),
+	span_nicegreen("I'm starting to forget what [name] really even is. I need more practice..."),
+	span_nicegreen("I'm getting a little worse at [name]. I'll need to keep practicing to get better at it..."),
+	span_nicegreen("I'm getting a little worse at [name]..."),
+	span_nicegreen("I'm losing my [name] expertise ...."),
+	span_nicegreen("I feel like I'm losing my mastery of [name]."),
+	span_nicegreen("I feel as though my legendary [name] skills have deteriorated. I'll need more intense training to recover my lost skills.") )
 
 /**
  * level_gained: Gives skill levelup messages to the user
@@ -66,14 +50,14 @@ GLOBAL_LIST_INIT(skill_types, subtypesof(/datum/skill))
 /datum/skill/proc/level_gained(datum/mind/mind, new_level, old_level, silent)
 	if(silent)
 		return
-	to_chat(mind.current, levelUpMessages[new_level]) //new_level will be a value from 1 to 15, so we get appropriate message from the 15-element levelUpMessages list
+	to_chat(mind.current, levelUpMessages[new_level]) //new_level will be a value from 1 to 6, so we get appropriate message from the 6-element levelUpMessages list
 /**
  * level_lost: See level_gained, same idea but fires on skill level-down
  */
 /datum/skill/proc/level_lost(datum/mind/mind, new_level, old_level, silent)
 	if(silent)
 		return
-	to_chat(mind.current, levelDownMessages[old_level]) //old_level will be a value from 1 to 15, so we get appropriate message from the 15-element levelDownMessages list
+	to_chat(mind.current, levelDownMessages[old_level]) //old_level will be a value from 1 to 6, so we get appropriate message from the 6-element levelUpMessages list
 
 /**
  * try_skill_reward: Checks to see if a user is eligable for a tangible reward for reaching a certain skill level
@@ -87,10 +71,10 @@ GLOBAL_LIST_INIT(skill_types, subtypesof(/datum/skill))
 	if (new_level != SKILL_LEVEL_LEGENDARY)
 		return
 	if (!ispath(skill_item_path))
-		to_chat(mind.current, span_nicegreen("Мой легендарный навык «[name]» впечатляет, но, похоже, у Профессиональной ассоциации «[title]» нет статусных символов, чтобы отметить мои способности. Надо сообщить об этом Центкому — может, они что-то сделают."))
+		to_chat(mind.current, span_nicegreen("My legendary [name] skill is quite impressive, though it seems the Professional [title] Association doesn't have any status symbols to commemorate my abilities with. I should let Centcom know of this travesty, maybe they can do something about it."))
 		return
 	if (LAZYFIND(mind.skills_rewarded, src.type))
-		to_chat(mind.current, span_nicegreen("Похоже, Профессиональная ассоциация «[title]» больше не пришлёт мне статусный символ."))
+		to_chat(mind.current, span_nicegreen("It seems the Professional [title] Association won't send me another status symbol."))
 		return
 	podspawn(list(
 		"target" = get_turf(mind.current),
@@ -98,5 +82,5 @@ GLOBAL_LIST_INIT(skill_types, subtypesof(/datum/skill))
 		"spawn" = skill_item_path,
 		"delays" = list(POD_TRANSIT = 150, POD_FALLING = 4, POD_OPENING = 30, POD_LEAVING = 30)
 	))
-	to_chat(mind.current, span_nicegreen("Мой легендарный навык привлёк внимание Профессиональной ассоциации «[title]». Похоже, они отправляют мне статусный символ в честь моих способностей."))
+	to_chat(mind.current, span_nicegreen("My legendary skill has attracted the attention of the Professional [title] Association. It seems they are sending me a status symbol to commemorate my abilities."))
 	LAZYADD(mind.skills_rewarded, src.type)

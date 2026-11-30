@@ -3,8 +3,8 @@ import { useBackend } from 'tgui/backend';
 import { Box, Icon, Input, Stack, Tooltip } from 'tgui-core/components';
 import { createSearch } from 'tgui-core/string';
 
-import type { PreferencesMenuData, Quirk } from '../types';
-import { useServerPrefs } from '../useServerPrefs';
+import type { PreferencesMenuData, Quirk } from 'tgui/interfaces/PreferencesMenu/types';
+import { useServerPrefs } from 'tgui/interfaces/PreferencesMenu/useServerPrefs';
 
 type ClassEntryProps = {
   disabled?: boolean;
