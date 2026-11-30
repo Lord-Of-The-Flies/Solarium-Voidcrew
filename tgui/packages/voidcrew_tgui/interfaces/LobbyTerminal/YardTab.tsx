@@ -15,7 +15,7 @@ import { Fit } from './Fit';
 import { Hulls } from './Hulls';
 import { useBack } from './nav';
 import { SaveSlots } from './SaveSlots';
-import { Btn, Frame, type NavProps, Put, RPut, TOP, useGrid } from './term';
+import { Btn, Frame, GridContext, type NavProps, Put, RPut, TOP, useGrid } from './term';
 import type {
   CrewLine,
   Finish,
@@ -604,14 +604,20 @@ function Waiting() {
 
 export function YardTab(props: { home: number }) {
   const { data, act } = useBackend<LobbyData>();
-  const { cols } = useGrid();
+  const grid = useGrid();
+  const { cols } = grid;
   const [affiliation, setAffiliation] = useState(chosenAffiliation);
   const faction = data.ship_affiliations?.find((entry) => entry.id === affiliation.faction);
   const subfaction = faction?.subfactions.find((entry) => entry.id === affiliation.subfaction);
   const [view, set] = useYardView();
+  const catalogReady = !!data.catalog;
   useEffect(() => {
     act('yard_open');
-  }, []);
+    if (!catalogReady) {
+      const retry = setInterval(() => act('yard_open'), 2000);
+      return () => clearInterval(retry);
+    }
+  }, [catalogReady]);
   // SHIPYARD pressed again while on it: back to the yard's front page.
   const [home, setHome] = useState(props.home);
   if (home !== props.home) {
@@ -685,11 +691,18 @@ export function YardTab(props: { home: number }) {
 
   return (
     <>
-      {subfaction && <Btn x={1} y={3}
+      {subfaction && <Btn x={1} y={TOP}
         label={`${faction?.name} / ${subfaction.name} (${subfaction.prefix}) - CHANGE`.slice(0, cols - 6)}
         onClick={() => { chosenAffiliation = { faction: '', subfaction: '' }; setAffiliation(chosenAffiliation); set(HOME); }} />}
       {screen !== 'home' && <Crumbs ctx={ctx} screen={screen} />}
-      {body}
+      {subfaction ? (
+        <GridContext.Provider value={{ ...grid, rows: grid.rows - 2 }}>
+          <div style={{ position: 'absolute', left: 0, top: 2 * grid.ch,
+            width: cols * grid.cw, height: (grid.rows - 2) * grid.ch }}>
+            {body}
+          </div>
+        </GridContext.Provider>
+      ) : body}
     </>
   );
 }

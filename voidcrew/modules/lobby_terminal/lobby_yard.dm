@@ -118,6 +118,10 @@ GLOBAL_LIST_EMPTY(lobby_yard_preview_files)
 
 /// The shelf as sent to the terminal (static data). Built once and cached globally.
 /proc/lobby_yard_catalog()
+	// An early lobby open must not permanently cache an empty, uninitialized shelf.
+	ensure_ship_catalog_initialized()
+	if(!GLOB.ship_catalog_initialized)
+		return null
 	var/free = !!CONFIG_GET(flag/free_ships)
 	if(GLOB.lobby_yard_catalog && GLOB.lobby_yard_catalog_free == free)
 		return GLOB.lobby_yard_catalog
@@ -414,8 +418,8 @@ GLOBAL_LIST_EMPTY(lobby_yard_preview_files)
 		if("yard_open")
 			if(!yard_opened)
 				yard_opened = TRUE
-				if(ui && !QDELETED(ui))
-					update_static_data(player, ui)
+			if(ui && !QDELETED(ui))
+				update_static_data(player, ui)
 			// The URL mappings go out with the first SHIPYARD open, before any hull is
 			// picked, so the first preview already resolves to its real asset name.
 			yard_send_mappings()
