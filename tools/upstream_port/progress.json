@@ -243,7 +243,8 @@
       "title_ru": "Нет верхнего лимита ядер переработки",
       "preflight_status": "applies_cleanly",
       "status": "applied",
-      "local_commit": "501664e045505e99a3c5cbdf76a54066c3443361"
+      "local_commit": "501664e045505e99a3c5cbdf76a54066c3443361",
+      "reason": ""
     },
     {
       "sha": "76592954633166e74cbfaaf5a4a814f9766a3def",
@@ -263,7 +264,8 @@
       "title_ru": "Доступ к управлению кораблём",
       "preflight_status": "applies_cleanly",
       "status": "applied",
-      "local_commit": "838019a3409c2fbca09a85b902705eeba1b98dc1"
+      "local_commit": "838019a3409c2fbca09a85b902705eeba1b98dc1",
+      "reason": ""
     },
     {
       "sha": "6938bcdcf68a060b187c33e25c30fdd68d18d062",
@@ -271,7 +273,8 @@
       "title_ru": "Электросети корпуса переживают перемещение",
       "preflight_status": "applies_cleanly",
       "status": "applied",
-      "local_commit": "d09d0164895c5db8b03385c62fb7a093f42e34d8"
+      "local_commit": "d09d0164895c5db8b03385c62fb7a093f42e34d8",
+      "reason": ""
     },
     {
       "sha": "26e1ac0eff47d77ff3bf742d0f579c4f8183dcb7",
@@ -291,7 +294,8 @@
       "title_ru": "Обновление превью Kilo и Scarab",
       "preflight_status": "needs_review",
       "status": "applied",
-      "local_commit": "326f08d9087ddfe81dfcd78f42f2d7ac9160db56"
+      "local_commit": "326f08d9087ddfe81dfcd78f42f2d7ac9160db56",
+      "reason": ""
     },
     {
       "sha": "f772848c78df6bddf1f971a333863e8f077663d8",
@@ -325,7 +329,8 @@
       "title_ru": "NPC не отступают между выстрелами",
       "preflight_status": "applies_cleanly",
       "status": "applied",
-      "local_commit": "ca4d745361fc7c125ada65d52ae992d134ead9ea"
+      "local_commit": "ca4d745361fc7c125ada65d52ae992d134ead9ea",
+      "reason": ""
     },
     {
       "sha": "5267d0af7189903a0267287df4ad10e7053a28a0",
@@ -760,7 +765,8 @@
       "title_ru": "Убран demoralizer из Infiltrator MOD",
       "preflight_status": "applies_cleanly",
       "status": "applied",
-      "local_commit": "04d508ac24a856279f64a58ddde9517df1728045"
+      "local_commit": "04d508ac24a856279f64a58ddde9517df1728045",
+      "reason": ""
     },
     {
       "sha": "8f3588270376f6a41671bbbf172a5fb05e55d672",
@@ -782,7 +788,8 @@
       "title_ru": "Автоматические стопки экстрактов слаймов",
       "preflight_status": "applies_cleanly",
       "status": "applied",
-      "local_commit": "35b9ae232090ebb3f965020bc0bb3c1ff2125d28"
+      "local_commit": "35b9ae232090ebb3f965020bc0bb3c1ff2125d28",
+      "reason": ""
     },
     {
       "sha": "764d8efb46f857db9010bfaf015f7b10acbc94ba",
@@ -790,7 +797,8 @@
       "title_ru": "Топливо для двигателей Phalanx",
       "preflight_status": "applies_cleanly",
       "status": "applied",
-      "local_commit": "1e63d2ee0379b643571b10cc768b178a1f14a98e"
+      "local_commit": "1e63d2ee0379b643571b10cc768b178a1f14a98e",
+      "reason": ""
     },
     {
       "sha": "8dab80ed5b3d3f405d97c49011edcf730fef5223",
@@ -878,7 +886,8 @@
       "title_ru": "Загрузка ресурсов BYOND по запросу",
       "preflight_status": "applies_cleanly",
       "status": "applied",
-      "local_commit": "ab2f8dc04ec7a3392d004ee3e178bdf6ded36fed"
+      "local_commit": "ab2f8dc04ec7a3392d004ee3e178bdf6ded36fed",
+      "reason": ""
     },
     {
       "sha": "e547c209151cce3360d2ce9760e2126feecae744",
@@ -886,7 +895,8 @@
       "title_ru": "Корабельные оповещения только рядом с кораблём",
       "preflight_status": "applies_cleanly",
       "status": "applied",
-      "local_commit": "d791d8f2ad8bc7941559098de7f4539dc252c0bd"
+      "local_commit": "d791d8f2ad8bc7941559098de7f4539dc252c0bd",
+      "reason": ""
     },
     {
       "sha": "69c0323cb087cbee092293e816fa8698c3aa0ac0",
@@ -1077,7 +1087,7 @@
       "title_ru": "Джетпаки в гиперпространстве",
       "preflight_status": "needs_review",
       "status": "applied",
-      "local_commit": "9c902e8acc8",
+      "local_commit": "9c902e8acc8b81d67c2bdbe1e42d2cced3763caf",
       "reason": "Applied cleanly after PR 433; next batch build pending."
     },
     {
@@ -1086,7 +1096,7 @@
       "title_ru": "Исправление PNG-файла",
       "preflight_status": "applies_cleanly",
       "status": "applied",
-      "local_commit": "27e677118ef",
+      "local_commit": "27e677118efb066f24d78e09f26a488dd3a3c254",
       "reason": "Applied cleanly after PR 433; next batch build pending."
     },
     {
@@ -1095,7 +1105,7 @@
       "title_ru": "Дополнительная модульность всего форка",
       "preflight_status": "needs_review",
       "status": "applied",
-      "local_commit": "c456c1328d1",
+      "local_commit": "c456c1328d14655a18b8d63728178d2b7db325f9",
       "reason": "Applied with existing Solarium behavior preserved; PR 481 game/UI builds passed; later batch validation pending."
     },
     {
@@ -1104,7 +1114,7 @@
       "title_ru": "Переключатель маркеров экипажа",
       "preflight_status": "applies_cleanly",
       "status": "applied",
-      "local_commit": "45271788b09",
+      "local_commit": "45271788b091f079ddd4206fc083ed39a0c43875",
       "reason": "Applied with existing Solarium behavior preserved; PR 481 game/UI builds passed; later batch validation pending."
     },
     {
@@ -1113,7 +1123,7 @@
       "title_ru": "Исправления кораблей Bogatyr и Hiryu",
       "preflight_status": "needs_review",
       "status": "applied",
-      "local_commit": "97d2fda91e2",
+      "local_commit": "97d2fda91e23d5655a203c6296a259c0e9b3150a",
       "reason": "Applied with existing Solarium behavior preserved; PR 481 game/UI builds passed; later batch validation pending."
     },
     {
@@ -1136,373 +1146,499 @@
       "pr": 494,
       "title_ru": "Прыжок флота по игровому времени",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "cc188b3cc46f11801e7e99b0ec5d3485ba3a7d10",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "515b63151d8e5f3a704b67883e89289da2b40fa0",
       "pr": 495,
       "title_ru": "NPC не заходят в кабинку Splice",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "dc162cd22599822de0b162ec22b570cc5941e058",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "9c2636c96ee8b24902da8ed14650de09784187a8",
       "pr": 496,
       "title_ru": "Радужный след Cascade",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "4cef7bcd6005928a532be8fe9232844661125393",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "fa010eaac95eb8c205fedbde87845a800916c2cf",
       "pr": 497,
       "title_ru": "Управление банами аванпостов",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "5809c013f9a25d95d1d738e9ae8027d67cbaa27f",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "70d5f75181ca9b70e755ad257def631c7824206f",
       "pr": 498,
       "title_ru": "Отображение нейронной нагрузки",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "65cc9d8b708378b3d498d199e47d5397caea6597",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "42fab3c1a53ca8193301dd2f9e9d076b5d4c2ffc",
       "pr": 482,
       "title_ru": "Патрульный шаттл Bee",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "17eed7c6f150a46f4e3ec6e5fbc8b70189254cb3",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "df0a1553e677d0b74dcff66c1f54f1f97268f7aa",
       "pr": 505,
       "title_ru": "Проверка XSS и экранирование чата",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "5114489210a67ab71f0a25714501fe9099c81c5b",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "eeb4232e6a960744753c31b5934a6d6595205768",
       "pr": 511,
       "title_ru": "Исправления уязвимостей",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "d60ccda529ada77a019df5ee551df4c8257d389e",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "86573da5f23cb153c7108d0d4929a949c1d14ab5",
       "pr": 515,
       "title_ru": "Закрытые ордера на розыск сгорают",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "28dc7e8c6b0a0b9b7a1200077810d185c8d8d336",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "71a7dacc0328b0bcfdaefd506763dde41ed05895",
       "pr": 517,
       "title_ru": "Блокировщик телепортации",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "1c2a548eef3ae315131b05ff87e189ec7a88cb1e",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "dfaa798cbcd88aedb886148a9ff3d9b1f967d5e2",
       "pr": 514,
       "title_ru": "Короткая подсказка Survey Hull",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "7d352c499d761e96c0548c92a059c0044d9d9f89",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "dcb12648b0f07ddd025233bd30f1169427700875",
       "pr": 500,
       "title_ru": "Переделка пиратского экипажа",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "8f4961a0931cb5e4dd0077d791e312b6a0a7c61f",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "c769cd37f7dee3ab254176cf4c9a9a5939d80dae",
       "pr": 499,
       "title_ru": "Грузовые стеллажи",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "2f3eb7da95dc4551de72f73a9322b511ef260caa",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "62f43ce3a6da59c504571fc8b16f9d35be5e0ad6",
       "pr": 521,
       "title_ru": "Стол охранника Undertow",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "602e094f91d6aa99951454353028abd2707bc37e",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "ad4efb5d6a97089163475c4e9c628b525926b9d0",
       "pr": 491,
       "title_ru": "Сохранение кораблей между раундами",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "reason": "New password parts cost retained with Russian button text.",
+      "local_commit": "eeac0e4bd432dc2cd69bcd1ca07807d9c517cf8c"
     },
     {
       "sha": "177b5fe0bca10f1bd4481c84ba55b48a32f05622",
       "pr": 513,
       "title_ru": "Генные инъекторы в добыче зон",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "deea10c24b079c31ba332d736e977f9017928b21",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "9726d7eddf439f638ea0d23844ffe917c17ffee1",
       "pr": 525,
       "title_ru": "Верфи в доках торговых аванпостов",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "3208be39adee6b31e43a2d436d7a903d9bdaa322",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "5ee96be799278fc666b1a30dbc05d6e7415fea29",
       "pr": 522,
       "title_ru": "Лобби в виде докового терминала",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "reason": "User approved upstream lobby with faction and subfaction choice retained in new shipyard; server validates hull/style before payment and preserves ship affiliation and prefix.",
+      "validation": {
+        "ui_build": "passed: upstream-selected-pr522-affiliations-ui-checked.local.log",
+        "python_tests": "180 passed, 1 skipped",
+        "typescript": "16 existing errors outside new lobby files; upstream-selected-pr522-types.local.log",
+        "game_build": "passed: upstream-selected-pr522-affiliations-build-fixed.local.log",
+        "affiliation_tests": "4 Bun tests passed"
+      },
+      "local_commit": "a3cfd933ef53c94e38d76a0740e28e0f781a139f"
     },
     {
       "sha": "8d2a5ec742a4fc4a6418dc367b6aeaf8b36d54ea",
       "pr": 528,
       "title_ru": "Доступ экипажа к автомату питания",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "59a7879af3c0a310db5a529b1ef9c9f7d54852ee",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "aa98d9874cca975882a48fb9e0c58d8c004a6267",
       "pr": 524,
       "title_ru": "Средство тестирования tgui",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "b9849fb333baee8a2a67ff5c21e146aab4e62d06",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "609a44eff5e91417d8a6a7509fccce07d5c41dfc",
       "pr": 531,
       "title_ru": "Исправления runtime раундов 214–216",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "cd40fe73667be78f455065b6412fe2774107b58a",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "8d90af7d8647a72fe96451c831112d8cbedcd73f",
       "pr": 530,
       "title_ru": "Синхронизация нанитных облаков",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "cd3d294b46c3e569369667d116591a74094d4163",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "e24e7180799c41d045bd869f0cbbc22477267a11",
       "pr": 533,
       "title_ru": "Шлюзы экипажа не пропускают NPC",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "f22e83157e540f894252d94883e12f5295e08cc3",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "05b200bab65900ed024378c483e75d54e2af74ab",
       "pr": 543,
       "title_ru": "Аванпосты в меню телепортации призрака",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "91590fdb009a3edcce889661f25445cd12270aa9",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "5c0c3e2e069a89564a3ae7d00c59fbcf64adfe23",
       "pr": 561,
       "title_ru": "Правильная точка прыжка Overmap Manipulator",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "f420754994ca65b7678bc2240eeff013a29ca429",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "2a3d0b2458e2923227b4a636d93f9c0633b4fb31",
       "pr": 547,
       "title_ru": "Обход ограничения идентификаторов BYOND",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "c3796eb64b035d7fa153fa44131a618a191e92d0",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "35103c9756b1ab9e0b11651db67482a7a1154902",
       "pr": 548,
       "title_ru": "Настроение, экипировка и очистка",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "e6d16b90c1da43b8685daaf07a09f4c62eec0a0e",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "b43d68a6b1e399363df136b6cccd456b69f782f5",
       "pr": 549,
       "title_ru": "Ощущение стрельбы",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "df88f1a4bc6d9ec3e935c4ef5e0b4522541cc5bd",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "67b831587462ac2b2a54feb2234d0244d4482d27",
       "pr": 551,
       "title_ru": "Оружие Nova Sector и Shiptest",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "ca0cabbc5202fd4c3b912568df25164abda8a212",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "53598f68c9ec38d28be86437a78dae4e8c7d2770",
       "pr": 550,
       "title_ru": "Основа Hyperviolence",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "2d5e36a889e8e4f4ad814850ea2f4843a635c0ec",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "8b7c27e3ddd6e431d36f9c5b9c2acb99d2d64848",
       "pr": 579,
       "title_ru": "Отчёт раунда для каждого корабля",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "4cc5637d4b3f10fb4a536f8b1b596939662a51d8",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "de3574d98f3760b7a64393ba7ac9346df5c15a5b",
       "pr": 580,
       "title_ru": "Плееры и кассеты",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "50b2197a0c43c32d2b354b461c66ba70baa48058",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "460e8801f31a08e4e50d35f68e51c0a5b4938990",
       "pr": 544,
       "title_ru": "Музыкальные автоматы аванпостов",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "11c51714963a6342cf00d9884365c69753c02419",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "233ff72ac0638119a7d5f898d33558ccd00aad03",
       "pr": 527,
       "title_ru": "Мгновенное попадание лазеров",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "e6c2dc17960193d972e928a079d11b1053e38fe9",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "b2a9c486f9c23137c55f45a644c813f1eaa6b2bd",
       "pr": 583,
       "title_ru": "Сборный пакет человекоподобных NPC",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "95183806368dd99890e99327a40087360d934ac8",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "0c05f9c7fa8affc986df183e91f7c8b4df3dc58f",
       "pr": 584,
       "title_ru": "Остальные части Hyperviolence",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "reason": "Preserved translation include guards and added rescue_survivor outside them; synchronized 20 active translated modules in Astramilitarum 8dacf58. Game/UI builds passed, 180 Python and 4 affiliation tests passed.",
+      "local_commit": "06a2d0d8473045d6c88ec3103211240835f11c88"
     },
     {
       "sha": "e7ffb87d0599c132c5dcdd6542f82aca6affba88",
       "pr": 585,
       "title_ru": "Обучающий список и Sandevistan",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "reason": "Tutorial focus wrappers merged with Russian board UI and broadcasts. Old orientation files retained inactive after automatic review rejected their deletion; new tutorial is active.",
+      "local_commit": "f97d071bed10ca6ce2d50566062545599302f4e1",
+      "conflict_resolutions": {
+        "tgui/packages/voidcrew_tgui/interfaces/MissionBoard.tsx": "Incoming TutorialFocus wrappers with local Russian text and broadcasts tab.",
+        "tgui/packages/voidcrew_tgui/interfaces/OutpostMissionBoard.tsx": "Incoming tutorial wrappers with local Russian text.",
+        "tgui/packages/voidcrew_tgui/interfaces/OrientationBriefing.tsx": "Preserved legacy file after deletion was rejected.",
+        "voidcrew/modules/onboarding/orientation.dm": "Preserved legacy file without DME inclusion; new tutorial is active."
+      }
     },
     {
       "sha": "11c24e10f5016b50b4c65bea10595a4f04b571c8",
       "pr": 546,
       "title_ru": "Атмосферные звуки планет и космоса",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "1b917d2ec6510e9309ae9569b392d27504c298ad",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "bc4715a74f73d613d3068b2b39f0f85ad7dda419",
       "pr": 586,
       "title_ru": "Лобби не повторяет музыку прошлого раунда",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "c749239bc316542c9d4aaf8853557e580a254e4e",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "15cdbef787ee89488a19df271e2b70faf517d41c",
       "pr": 540,
       "title_ru": "Плазменное и пограничное лазерное оружие",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "7257f3a1a31cbffae8ddc1e1e48587c6a57c5f6b",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "aad314b97b81b4cfbcaefe6d2e2e34eebf6353f5",
       "pr": 539,
       "title_ru": "Магазин мехов Rig Bay",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "abcf5f31110c7afc562548573e3fec6a337a1f06",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "992c878bdb1ee036db110618c5a9305761172b06",
       "pr": 589,
       "title_ru": "Совместимость с BYOND 516.1689",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "reason": "Kept our executable-equivalent comment conflicts. Applied eight individually checked compatibility changes with assertions that all other expressions and values match; no blanket incoming resolution.",
+      "local_commit": "a66ff5fc91560ee098f0013a376c96a568fdcd76",
+      "conflict_resolutions": {
+        "code/__DEFINES/food.dm": "GLOBAL_ALIST_INIT for three numeric-key globals; values unchanged.",
+        "code/datums/hud.dm": "GLOBAL_ALIST_INIT for the HUD map; values unchanged.",
+        "code/controllers/subsystem/processing/station.dm": "Typed the trait bucket as alist.",
+        "code/controllers/subsystem/timer.dm": "Positional list preserving every indexed value in both debug modes.",
+        "code/modules/atmospherics/gasmixtures/reactions.dm": "Positional list preserving priorities 1 through 4.",
+        "code/modules/mob_spawn/corpses/mining_corpses.dm": "Outer backpack list restored; weighted inner alist preserved.",
+        "code/controllers/subsystem/dynamic/dynamic_ruleset_midround.dm": "Kept local executable-equivalent block.",
+        "code/controllers/subsystem/dynamic/dynamic_ruleset_roundstart.dm": "Kept local executable-equivalent block.",
+        "code/datums/quirks/neutral_quirks/transhumanist.dm": "Kept local executable-equivalent block.",
+        "code/modules/admin/smites/boneless.dm": "Kept local executable-equivalent block."
+      }
     },
     {
       "sha": "1326b537ee80826f5ad7cb8f3c7174219901e8c9",
       "pr": 591,
       "title_ru": "Голосование экипажа за блюспейс-прыжок",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "187e6cb11bde2e211922f8cc799790705f87706a",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "30ca4671f6a3dc36f75c91ad49da732cfade74fb",
       "pr": 545,
       "title_ru": "Скрытность, заложники и разборка добычи",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "dc301081dd85ee3951064c5d9ec889f354d481ad",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "a7c14e3ef28e47098fb8550cff7a40839c77d2a3",
       "pr": 592,
       "title_ru": "Кнопка управления кораблём после клонирования",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "94f67275ee3caffbab1af2d354a0ae9e615246b6",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "5e0a0d9dbfb307bed03c95301e80f53d3336f8b4",
       "pr": 588,
       "title_ru": "Анимации посадки и взлёта",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "8f9dd547a73fc64012862c3aeec7a499fc151415",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "66d8159d2d8f957f29b28efb5186179212dad28a",
       "pr": 593,
       "title_ru": "Проверка псевдонимов хакеров",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "901e04c7ef628dee1ce8210adf9e86a689e69f60",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "c7fa6a3c19b2c4647e2db326b82da042839dbddd",
       "pr": 595,
       "title_ru": "Руководство по Voidworks",
       "preflight_status": "applies_cleanly",
-      "status": "pending_review"
+      "status": "applied",
+      "local_commit": "f529a487590929e11a1a463479cc562c027c29e8",
+      "reason": "Selected upstream update applied; included in the final compiled tree."
     },
     {
       "sha": "8ba4cb246dbeaac5d1a301fd2bff3dec2d5f6180",
       "pr": 596,
       "title_ru": "История обновлений в лобби",
       "preflight_status": "needs_review",
-      "status": "pending_review"
+      "status": "applied",
+      "reason": "Changelog archives ported; preserved absent Menu.tsx from unselected lobby redesign. Existing Bezel changelog button and server action already provide the feature.",
+      "local_commit": "17e64237ba1391ba3d669c6ebf0ea50cbb16aeb8",
+      "conflict_resolutions": {
+        "tgui/packages/voidcrew_tgui/interfaces/LobbyTerminal/Menu.tsx": "Kept its absence in HEAD; dependencies unavailable; changelog action already exists in Bezel."
+      }
     }
   ],
   "preflight_note": "Initial patch checks against base_head only. Clean application is not proof of dependencies or behavior. Pending entries have not been skipped.",
   "validation": {
     "status": "passed_with_existing_limits",
-    "validated_head": "c9ce5bd86f752c7a664e45894f755b31b89407a0",
+    "validated_head": "660d431f3345d85b16bfc63eaa16638164a90885",
     "game_build": {
       "status": "passed",
-      "log": "upstream-selected-pr488-build-fixed.local.log",
+      "log": "upstream-selected-final-build-checked.local.log",
       "result": "BYOND 516.1659 with ASTRAMILITARUM and HORUSHERESY: 0 errors, 3 direct-build warnings"
     },
     "client_build": {
       "status": "passed",
-      "log": "upstream-selected-pr488-tgui-build.local.log",
+      "log": "upstream-selected-final-ui.local.log",
       "result": "Rspack build succeeded after frozen-lockfile dependency installation"
     },
     "python_tests": {
       "status": "passed",
-      "count": 164,
+      "count": 180,
       "skipped": 1,
-      "note": "Includes new gear rating/catalog tests; tests exercised helpers, not a clean-tree asset validation while Squab conflicts remain."
+      "note": "Includes XSS guard tests. Does not assert clean full asset or runtime validation."
     },
     "typescript": {
       "status": "existing_errors",
-      "count": 19,
-      "log": "upstream-selected-pr433-types.local.log",
-      "note": "All remaining diagnostics are in unchanged files; no new diagnostics after dependency installation."
+      "count": 16,
+      "log": "upstream-selected-final-types.local.log",
+      "note": "Remaining diagnostics are in StripMenu, NtosPayVoidcrew and ShippingContainer; new lobby terminal has no diagnostics."
     },
     "runtime_tests": {
-      "status": "passed",
+      "status": "historical_pass_only",
       "count": 4,
       "tests": {
         "/datum/unit_test/voidcrew_outpost_level_layout": {
@@ -1528,7 +1664,8 @@
       },
       "log_directory": "data/logs/2026/11/29/round-17.43.18",
       "harness": "UNIT_TESTS, CBT, ASTRAMILITARUM, HORUSHERESY; 4 focused tests; normal single startup ship instead of exhaustive UNIT_TESTS fleet. Test server stopped.",
-      "note": "These four passing runtime results cover PR 474 only. Later runtime tests are blocked by the UNIT_TESTS compile error."
+      "note": "These four results cover PR 474 only. Runtime tests and a multiplayer gameplay run were not executed on the final tree.",
+      "covered_pr": 474
     },
     "startup_runtime_notes": {
       "status": "existing_atmosphere_issues_observed",
@@ -1546,7 +1683,42 @@
     "runtime_test_build": {
       "status": "failed",
       "log": "upstream-selected-pr433-smoke-build.local.log",
-      "error": "voidcrew/modules/player_outposts/outpost_network.dm:118: loc_connections: invalid variable; runtime tests not run for PR 433"
+      "error": "voidcrew/modules/player_outposts/outpost_network.dm:118: loc_connections: invalid variable; runtime tests not run for PR 433",
+      "note": "Historical PR 433 UNIT_TESTS compile failure; not rerun on the final tree."
+    },
+    "affiliation_tests": {
+      "status": "passed",
+      "count": 4,
+      "test": "tgui/packages/voidcrew_tgui/utils/lobbyAffiliationCatalog.test.ts"
+    },
+    "xss_guard": {
+      "status": "passed",
+      "files": 1854,
+      "log": "upstream-selected-final-xss-checked.local.log"
+    },
+    "preview_freshness": {
+      "status": "existing_issues",
+      "count": 13,
+      "log": "upstream-selected-final-previews.local.log"
+    },
+    "asset_check": {
+      "status": "issues_reported",
+      "log": "upstream-selected-final-assets.local.log",
+      "note": "Full asset registration/alias checks are not clean; see log. This does not invalidate the completed commit selection but prevents claiming full CI is clean."
+    },
+    "sql_migrations": {
+      "status": "not_applied_to_database",
+      "files": [
+        "SQL/migrations/voidcrew_round_metrics.sql",
+        "SQL/migrations/voidcrew_ship_saves.sql"
+      ]
     }
+  },
+  "port_status": "complete",
+  "completed_date": "2026-11-30",
+  "summary": {
+    "already_present_with_local_changes": 31,
+    "already_present_exact_patch": 50,
+    "applied": 90
   }
 }
