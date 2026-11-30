@@ -347,6 +347,12 @@ GLOBAL_LIST_EMPTY(lobby_char_static)
 	var/quirk_name = char_quirk_name(quirk)
 	if(!quirk_name)
 		return FALSE
+	// SOLARIUM EDIT START: career classes use their exclusive-selection handler in both character editors.
+#ifdef ASTRAMILITARUM
+	if(ispath(SSquirks.quirks[quirk_name], /datum/quirk/astramilitarum_class))
+		return astra_set_lobby_class(src, user, prefs, quirk_name, on)
+#endif
+	// SOLARIUM EDIT END
 	var/datum/preference_middleware/quirks/manager = locate() in prefs.middleware
 	if(!manager)
 		return FALSE

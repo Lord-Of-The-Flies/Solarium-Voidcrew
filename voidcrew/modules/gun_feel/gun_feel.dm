@@ -121,6 +121,12 @@
 	if(!user.client)
 		return
 	var/strength = min(recoil_kick + max(recoil, 0) * GUN_FEEL_LEGACY_RECOIL_KICK, GUN_FEEL_MAX_KICK)
+	// SOLARIUM EDIT START: apply shooting proficiency to the current directional recoil system.
+#ifdef ASTRAMILITARUM
+	if(user?.mind)
+		strength *= user.mind.astramilitarum_get_gun_recoil_multiplier()
+#endif
+	// SOLARIUM EDIT END
 	if(strength <= 0)
 		return
 	var/kick_angle = angle + 180 + (rand() * 2 - 1) * GUN_FEEL_RECOIL_DEVIATION

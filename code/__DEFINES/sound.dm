@@ -13,12 +13,18 @@
 #define CHANNEL_ESCAPEMENU 1013
 #define CHANNEL_WEATHER 1012
 // VOIDCREW EDIT ADDITION START - cassettes module: the walkman's private music channel.
-// 1010 is taken by CHANNEL_VOICES and CHANNEL_ECON_SCAN in voidcrew/, so the reserved range ends below it.
+// 1010 is taken by CHANNEL_VOICES and CHANNEL_ECON_SCAN in voidcrew/.
 #define CHANNEL_WALKMAN 1011
 // VOIDCREW EDIT ADDITION END
-//THIS SHOULD ALWAYS BE THE LOWEST ONE!
-//KEEP IT UPDATED
-#define CHANNEL_HIGHEST_AVAILABLE 1009 // VOIDCREW EDIT CHANGE - was 1011, see CHANNEL_WALKMAN
+// SOLARIUM EDIT START: agony needs channels separate from walkman, voices and economy scanning.
+#ifdef ASTRAMILITARUM
+#define CHANNEL_ASTRA_AGONY_VOICE 1009
+#define CHANNEL_ASTRA_AGONY_LOOP 1008
+#define CHANNEL_HIGHEST_AVAILABLE 1007
+#else
+#define CHANNEL_HIGHEST_AVAILABLE 1009
+#endif
+// SOLARIUM EDIT END
 
 #define MAX_INSTRUMENT_CHANNELS (128 * 6)
 

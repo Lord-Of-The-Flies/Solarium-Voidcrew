@@ -6,6 +6,10 @@ import { exhaustiveCheck } from 'tgui-core/exhaustive';
 
 import { PageButton } from '../components/PageButton';
 import type { PreferencesMenuData } from '../types';
+// SOLARIUM EDIT: only show class selection when the module supplies its catalogue.
+import { useServerPrefs } from '../useServerPrefs';
+// SOLARIUM EDIT: career-class UI lives with modular components.
+import { ClassesPage } from 'voidcrew_tgui/components/ClassesPage';
 // VOIDCREW EDIT REMOVAL: preferences replaces station occupations and antagonists with ship roles.
 import { LoadoutPage } from './loadout';
 import { MainPage } from './MainPage';
@@ -21,6 +25,7 @@ enum Page {
   ShipCategories,
   Species,
   Quirks,
+  Classes,
   Loadout,
 }
 
@@ -54,6 +59,8 @@ function CharacterProfiles(props: ProfileProps) {
 
 export function CharacterPreferenceWindow(props) {
   const { act, data } = useBackend<PreferencesMenuData>();
+  // SOLARIUM EDIT: public builds have no career-class catalogue.
+  const hasClasses = !!useServerPrefs()?.astramilitarum_classes?.class_names?.length;
 
   const [currentPage, setCurrentPage] = useState(Page.Main);
 
@@ -79,6 +86,10 @@ export function CharacterPreferenceWindow(props) {
       break;
     case Page.Quirks:
       pageContents = <QuirksPage />;
+      break;
+
+    case Page.Classes:
+      pageContents = <ClassesPage />;
       break;
 
     case Page.Loadout:
@@ -152,6 +163,18 @@ export function CharacterPreferenceWindow(props) {
               Quirks
             </PageButton>
           </Stack.Item>
+
+          {/* SOLARIUM EDIT START: hide private career classes in standalone builds. */}
+          {hasClasses && <Stack.Item grow>
+            <PageButton
+              currentPage={currentPage}
+              page={Page.Classes}
+              setPage={setCurrentPage}
+            >
+              Классы
+            </PageButton>
+          </Stack.Item>}
+          {/* SOLARIUM EDIT END */}
         </Stack>
       </Stack.Item>
       <Stack.Divider />

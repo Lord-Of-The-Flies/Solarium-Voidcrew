@@ -19,7 +19,13 @@
 		// original: limb_owner.visible_message(span_danger("<B>[limb_owner]'s [name] is violently dismembered!</B>"))
 		limb_owner.hv_add_hit_line("[limb_owner]'s [name] is violently dismembered!", HV_LINE_HUGE, range = DEFAULT_MESSAGE_RANGE)
 		// VOIDCREW EDIT CHANGE END
+	// SOLARIUM EDIT START: agony replaces the scream while keeping upstream hit lines and plasma sounds.
+#ifdef ASTRAMILITARUM
+	astra_handle_dismember_scream(limb_owner)
+#else
 	INVOKE_ASYNC(limb_owner, TYPE_PROC_REF(/mob, emote), "scream")
+#endif
+	// SOLARIUM EDIT END
 	// VOIDCREW EDIT CHANGE START - plasma_weapons: a plasma melt plays its own sound
 	// original: playsound(get_turf(limb_owner), 'sound/effects/dismember.ogg', 80, TRUE)
 	if(!plasma_melt_in_progress(limb_owner))
