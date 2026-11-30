@@ -200,8 +200,10 @@
 	. = ..()
 	update_appearance()
 
+// SOLARIUM EDIT START: apply piloting proficiency to mech interaction.
 /obj/vehicle/sealed/mecha/proc/get_exit_delay(mob/user)
 	return exit_delay
+// SOLARIUM EDIT END
 
 /obj/vehicle/sealed/mecha/container_resist_act(mob/living/user)
 	if(isAI(user))
@@ -222,7 +224,9 @@
 			return
 	to_chat(user, span_notice("You begin the ejection procedure. Equipment is disabled during this process. Hold still to finish ejecting."))
 	is_currently_ejecting = TRUE
+// SOLARIUM EDIT START: apply piloting proficiency to mech interaction.
 	if(do_after(user, has_gravity() ? get_exit_delay(user) : 0 , target = src))
+// SOLARIUM EDIT END
 		to_chat(user, span_notice("You exit the mech."))
 		if(cabin_sealed)
 			set_cabin_seal(user, FALSE)

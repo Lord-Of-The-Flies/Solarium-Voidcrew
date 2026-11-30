@@ -76,6 +76,7 @@
 	if(!COOLDOWN_FINISHED(src, cooldown_vehicle_move))
 		return FALSE
 
+// SOLARIUM EDIT START: grant piloting XP and adjust mech movement costs.
 	var/effective_movedelay = movedelay
 #ifdef ASTRAMILITARUM
 	var/list/mech_drivers = return_drivers()
@@ -87,6 +88,7 @@
 			effective_movedelay *= max(0.1, 1 - delay_reduction)
 #endif
 	COOLDOWN_START(src, cooldown_vehicle_move, effective_movedelay)
+// SOLARIUM EDIT END
 	if(completely_disabled)
 		return FALSE
 	if(!direction)
@@ -155,7 +157,9 @@
 		if(keyheld || !pivot_step) //If we pivot step, we don't return here so we don't just come to a stop
 			return TRUE
 
+// SOLARIUM EDIT START: grant piloting XP and adjust mech movement costs.
 	set_glide_size(DELAY_TO_GLIDE_SIZE(effective_movedelay))
+// SOLARIUM EDIT END
 	//Otherwise just walk normally
 	. = try_step_multiz(direction)
 

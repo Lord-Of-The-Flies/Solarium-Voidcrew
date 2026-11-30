@@ -1663,7 +1663,9 @@
 
 /mob/verb/view_skills()
 	set category = "IC"
+// SOLARIUM EDIT START: save optional character-slot XP before ghosting.
 	set name = "Навыки"
+// SOLARIUM EDIT END
 
 	mind?.print_levels(src)
 

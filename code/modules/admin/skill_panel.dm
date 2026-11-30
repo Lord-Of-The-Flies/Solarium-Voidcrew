@@ -42,17 +42,23 @@
 	switch (action)
 		if ("adj_exp")
 			var/skill = text2path(params["skill"])
+// SOLARIUM EDIT START: localize skill administration and use current level limits.
 			var/number = input("Введите количество опыта, которое нужно добавить или вычесть:") as num|null
+// SOLARIUM EDIT END
 			if (number)
 				targetmind.adjust_experience(skill, number)
 		if ("set_exp")
 			var/skill = text2path(params["skill"])
+// SOLARIUM EDIT START: localize skill administration and use current level limits.
 			var/number = input("Введите значение опыта, которое нужно установить игроку:") as num|null
+// SOLARIUM EDIT END
 			if (number)
 				targetmind.set_experience(skill, number)
 		if ("set_lvl")
 			var/skill = text2path(params["skill"])
 			var/max_skill = length(SKILL_EXP_LIST)
+// SOLARIUM EDIT START: localize skill administration and use current level limits.
 			var/number = input("Введите целое число от 1 (НЕТ) до [max_skill] (ЛЕГЕНДА), соответствующее уровню, который нужно установить игроку.") as num|null
+// SOLARIUM EDIT END
 			if (number > 0 && number <= max_skill )
 				targetmind.set_level(skill, number)

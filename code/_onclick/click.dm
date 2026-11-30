@@ -45,6 +45,7 @@
  */
 // VOIDCREW EDIT END
 /atom/Click(location, control, params)
+// SOLARIUM EDIT START: initialize mapped space before handling shots into the void.
 	if(!(flags_1 & INITIALIZED_1))
 		// Map packing leaves space outside a live map region as uninitialized
 		// /turf/open/space/basic. Dropping clicks there means a gun in hand cannot
@@ -55,6 +56,7 @@
 		if(!isturf(src))
 			return
 		initialize_uninitialized_block_turfs(src, src)
+// SOLARIUM EDIT END
 	if(flags_1 & INITIALIZED_1)
 		SEND_SIGNAL(src, COMSIG_CLICK, location, control, params, usr)
 

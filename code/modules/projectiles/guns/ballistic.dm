@@ -100,6 +100,7 @@
 	///Whether the gun can be tacloaded by slapping a fresh magazine directly on it
 	var/tac_reloads = TRUE //Snowflake mechanic no more.
 	///How long it takes to insert or swap a magazine by hand
+// SOLARIUM EDIT START: time magazine reloads and apply optional shooting proficiency.
 	var/magazine_reload_delay = 2 SECONDS
 	///How long it takes to manually remove a magazine
 	var/magazine_eject_delay = 2 SECONDS
@@ -107,6 +108,7 @@
 	var/tactical_reload_delay = 1 SECONDS
 	///Token used to make sure an older reload cannot finish after a newer one has started
 	var/reload_token = 0
+// SOLARIUM EDIT END
 	///Whether we need to hold the gun in our off-hand to load it. FALSE means we can load it literally anywhere. Important for weapons like bows.
 	var/must_hold_to_load = FALSE
 	///Whether the gun can be sawn off by sawing tools
@@ -505,6 +507,7 @@
 	update_appearance()
 
 ///Starts a timed manual magazine removal. Returns TRUE if the action was handled.
+// SOLARIUM EDIT START: time magazine reloads and apply optional shooting proficiency.
 /obj/item/gun/ballistic/proc/start_magazine_eject(mob/living/user)
 	if(!user || internal_magazine || !magazine)
 		return FALSE
@@ -660,6 +663,7 @@
 	balloon_alert(user, "[magazine_wording] swapped")
 	update_appearance()
 	return TRUE
+// SOLARIUM EDIT END
 
 /obj/item/gun/ballistic/can_shoot()
 	return chambered?.loaded_projectile
@@ -670,8 +674,10 @@
 		return
 
 	if (!internal_magazine && istype(tool, /obj/item/ammo_box/magazine))
+// SOLARIUM EDIT START: time magazine reloads and apply optional shooting proficiency.
 		if (!magazine || tac_reloads)
 			return start_magazine_reload(user, tool)
+// SOLARIUM EDIT END
 
 		balloon_alert(user, "already loaded!")
 		return ITEM_INTERACT_FAILURE
@@ -806,14 +812,18 @@
 //ATTACK HAND IGNORING PARENT RETURN VALUE
 /obj/item/gun/ballistic/attack_hand(mob/user, list/modifiers)
 	if(!internal_magazine && loc == user && user.is_holding(src) && magazine)
+// SOLARIUM EDIT START: time magazine reloads and apply optional shooting proficiency.
 		start_magazine_eject(user)
+// SOLARIUM EDIT END
 		return
 	return ..()
 
 /obj/item/gun/ballistic/attack_self(mob/living/user)
 	if(!internal_magazine && magazine)
 		if(!magazine.ammo_count())
+// SOLARIUM EDIT START: time magazine reloads and apply optional shooting proficiency.
 			start_magazine_eject(user)
+// SOLARIUM EDIT END
 			return
 	if(bolt_type == BOLT_TYPE_NO_BOLT)
 		unload_ammo(user)
@@ -827,6 +837,7 @@
 	rack(user)
 	return
 
+// SOLARIUM EDIT START: time magazine reloads and apply optional shooting proficiency.
 /obj/item/gun/ballistic/DblClick(location, control, params)
 	if(!isliving(usr) || internal_magazine || !tac_reloads)
 		return ..()
@@ -837,6 +848,7 @@
 	if(!new_mag)
 		return ..()
 	start_tactical_reload(user, new_mag)
+// SOLARIUM EDIT END
 
 /obj/item/gun/ballistic/proc/unload_ammo(mob/living/user, forced = FALSE)
 	var/num_unloaded = 0
