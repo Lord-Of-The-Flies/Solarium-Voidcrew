@@ -304,6 +304,7 @@ Works together with spawning an observer, noted above.
 /*
 This is the proc mobs get to turn into a ghost. Forked from ghostize due to compatibility issues.
 */
+// VOIDCREW EDIT START - PR #123: ship systems and overmap integration.
 /mob/living/verb/ghost()
 	set category = "OOC"
 	set name = "Ghost"
@@ -321,6 +322,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	ghostize(FALSE) // FALSE parameter is so we can never re-enter our body. U ded.
 	return TRUE
 
+// VOIDCREW EDIT END
 /mob/eye/verb/ghost()
 	set category = "OOC"
 	set name = "Стать призраком"
@@ -451,6 +453,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	for(var/area/A as anything in get_sorted_areas())
 		if(!(A.area_flags & HIDDEN_AREA))
 			filtered += A
+	filtered = add_trader_outposts_to_ghost_teleport(filtered) // VOIDCREW EDIT ADDITION - trade: list each trader outpost by name
 	var/area/thearea = tgui_input_list(usr, "Area to jump to", "BOOYEA", filtered)
 
 	if(isnull(thearea))
@@ -458,6 +461,16 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	if(!isobserver(usr))
 		to_chat(usr, span_warning("Not when you're not dead!"))
 		return
+	// VOIDCREW EDIT ADDITION START - trade: a trader outpost entry jumps into that outpost
+	if(istype(thearea, /obj/structure/overmap/trader_outpost))
+		var/obj/structure/overmap/trader_outpost/outpost = thearea
+		var/turf/outpost_turf = QDELETED(outpost) ? null : outpost.ghost_teleport_turf()
+		if(!outpost_turf)
+			to_chat(usr, span_warning("No area available."))
+			return
+		usr.abstract_move(outpost_turf)
+		return
+	// VOIDCREW EDIT ADDITION END
 
 	var/list/L = list()
 	for(var/turf/T in get_area_turfs(thearea.type))
@@ -939,11 +952,13 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	// things buried under other atoms instead of only whatever is on top.
 	// Deliberately skips COMSIG_CLICK_ALT and click_alt() - ghosts look, they don't act.
 	if(SEND_SIGNAL(src, COMSIG_MOB_ALTCLICKON, target) & COMSIG_MOB_CANCEL_CLICKON)
+	// VOIDCREW EDIT START - ghost respawn and interaction integration (voidcrew/edits/mobs/ghost_respawn.dm): preserve respawn notices and validate clicked loot tiles
 		return
 	var/turf/tile = get_turf(target)
 	if(isnull(tile) || isnull(client))
 		return
 	client.loot_panel.open(tile)
+	// VOIDCREW EDIT END
 
 /mob/dead/observer/AltClickSecondaryOn(atom/target)
 	if(client && check_rights_for(client, R_DEBUG))

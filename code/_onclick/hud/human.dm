@@ -50,6 +50,7 @@
 	var/mob/living/carbon/carbon_user = usr
 	carbon_user.unset_sting()
 
+// VOIDCREW EDIT START - PR #123: ship systems and overmap integration.
 /datum/hud/human/New(mob/living/carbon/human/owner)
 	..()
 
@@ -64,11 +65,13 @@
 	using = new /atom/movable/screen/navigate(null, src)
 	using.icon = ui_style
 	using.screen_loc = ui_human_navigate
+	// VOIDCREW EDIT START: Install the skill-report HUD shortcut defined in voidcrew/edits/_onclick/hud/screen_extensions.dm.
 	static_inventory += using
 
 	using = new /atom/movable/screen/skills(null, src)
 	using.icon = ui_style
 	using.screen_loc = ui_human_skills
+	// VOIDCREW EDIT END
 	static_inventory += using
 
 	using = new /atom/movable/screen/area_creator(null, src)
@@ -298,6 +301,7 @@
 
 	update_locked_slots()
 
+// VOIDCREW EDIT END
 /datum/hud/human/update_locked_slots()
 	if(!mymob)
 		return
@@ -388,7 +392,6 @@
 			screenmob.client.screen -= H.wear_neck
 		if(H.head)
 			screenmob.client.screen -= H.head
-
 
 
 /datum/hud/human/persistent_inventory_update(mob/viewer)

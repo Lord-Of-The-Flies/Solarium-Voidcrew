@@ -183,6 +183,7 @@
 		// expected teardown path, not an error - the old CRASH here fired once per
 		// pipeline with components on every hull/zone teardown
 		if(QDESTROYING(reference))
+			// VOIDCREW EDIT: Maintain both sides of component pipeline links during live rebuilds and merges.
 			return
 		qdel(reference)
 
@@ -210,6 +211,7 @@
 		return list()
 	return ..()
 
+// VOIDCREW EDIT START - PR #123: ship systems and overmap integration.
 /obj/machinery/atmospherics/components/set_pipenet(datum/pipeline/reference, obj/machinery/atmospherics/target_component)
 	// VOIDCREW EDIT: an uninitialized component has no ports, so it cannot be given one.
 	if(isnull(nodes) || isnull(parents))
@@ -235,10 +237,13 @@
 		if(custom_reconcilation)
 			previous_parent.require_custom_reconcilation -= src
 
+// VOIDCREW EDIT END
 /obj/machinery/atmospherics/components/return_pipenet(obj/machinery/atmospherics/target_component = nodes[1]) //returns parents[1] if called without argument
 	return parents[nodes.Find(target_component)]
 
+// VOIDCREW EDIT START - PR #123: ship systems and overmap integration.
 /obj/machinery/atmospherics/components/replace_pipenet(datum/pipeline/Old, datum/pipeline/New)
+	// VOIDCREW EDIT START: Maintain both sides of component pipeline links during live rebuilds and merges.
 	var/first_port = parents.Find(Old)
 	if(!first_port)
 		CRASH("[type] at [COORD(src)] was asked to replace a pipeline it does not belong to.")
@@ -246,6 +251,7 @@
 	for(var/port_index in first_port to length(parents))
 		if(parents[port_index] == Old)
 			parents[port_index] = New
+	// VOIDCREW EDIT END
 
 // Helpers
 
@@ -253,6 +259,7 @@
  * Called in most atmos processes and gas handling situations, update the parents pipelines of the devices connected to the source component
  * This way gases won't get stuck
  */
+// VOIDCREW EDIT END
 /obj/machinery/atmospherics/components/proc/update_parents()
 	if(!SSair.initialized)
 		return

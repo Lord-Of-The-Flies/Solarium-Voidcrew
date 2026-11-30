@@ -16,7 +16,7 @@ GLOBAL_LIST_EMPTY(space_ruin_signals)
 	icon_state = "strange_event"
 	sensor_detectable = TRUE
 	sensor_category = "Ruins"
-	survey_value = 300
+	survey_value = 75
 
 	/// The ruin template this object will spawn
 	var/datum/map_template/ruin/space/ruin_template
@@ -56,6 +56,9 @@ GLOBAL_LIST_EMPTY(space_ruin_signals)
 	/// Rare ruins come from rumor charts, not natural seeding: tinted gold on
 	/// the map, and cleaning one out never spawns a replacement.
 	var/rare = FALSE
+	/// Spawned for one purpose (an anomaly chart's site): cleaning it out does not seed
+	/// a replacement, so the sector's ruin count stays where natural seeding left it.
+	var/no_replacement = FALSE
 	/// Live missions currently pointed at this ruin; target picks prefer unclaimed ruins
 	var/mission_claims = 0
 	/// A mission owns this ruin's lifecycle: the empty-ruin cleanup in
@@ -646,8 +649,12 @@ GLOBAL_LIST_EMPTY(space_ruin_signals)
 /**
  * Picks a random non-dense, non-space turf inside the loaded ruin's template footprint.
  * Used by recovery missions to place objectives. Returns null if the ruin isn't loaded.
+ *
+ * unwatched: mission field spawns. Prefer solid ground nothing dense is standing on, and
+ * ones no living player can see right now (pick_unwatched_turf()), so a crew already
+ * aboard doesn't watch the objective appear.
  */
-/obj/structure/overmap/space_ruin/proc/get_random_interior_turf()
+/obj/structure/overmap/space_ruin/proc/get_random_interior_turf(unwatched = FALSE)
 	if(!loaded || !ruin_bottom_left || !ruin_template?.width || !ruin_template?.height)
 		return null
 	var/turf/top_right = locate(
@@ -676,6 +683,12 @@ GLOBAL_LIST_EMPTY(space_ruin_signals)
 		candidates += interior_turf
 	if(!length(candidates))
 		return null
+	if(unwatched)
+		var/list/clear = list()
+		for(var/turf/candidate as anything in candidates)
+			if(!candidate.is_blocked_turf(exclude_mobs = TRUE) && !isgroundlessturf(candidate))
+				clear += candidate
+		return pick_unwatched_turf(length(clear) ? clear : candidates)
 	return pick(candidates)
 
 /obj/structure/overmap/space_ruin/proc/remove_docks()
@@ -761,7 +774,7 @@ GLOBAL_LIST_EMPTY(space_ruin_signals)
 
 	// Spawn a new ruin somewhere else on the overmap BEFORE we delete ourselves.
 	// Rare rumor ruins are one-shots: clearing one doesn't seed anything new.
-	if(!rare)
+	if(!rare && !no_replacement)
 		spawn_replacement_ruin(old_template)
 
 	// Delete this overmap object

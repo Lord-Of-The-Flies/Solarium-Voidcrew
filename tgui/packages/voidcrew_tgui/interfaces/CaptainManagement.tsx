@@ -52,9 +52,11 @@ type Data = {
   joining_allowed: BooleanLike;
   join_password: string;
   can_set_password: BooleanLike;
+  password_price: number;
   crew_only_airlocks: BooleanLike;
   is_captain: BooleanLike;
   crew: CrewMember[];
+  crew_leader: string;
   available_players: AvailablePlayer[];
   pending_invites: PendingInvite[];
   applications: CrewApplication[];
@@ -139,10 +141,11 @@ export const CaptainManagement = () => {
 
 const CrewTab = () => {
   const { act, data } = useBackend<Data>();
-  const { crew, command_offer_pending } = data;
+  const { crew, crew_leader, command_offer_pending } = data;
 
   return (
     <Section title="Список экипажа">
+      <Box mb={1}>Лидер экипажа: {crew_leader}</Box>
       {crew.length === 0 ? (
         <NoticeBox info>Экипаж не найден.</NoticeBox>
       ) : (
@@ -345,12 +348,18 @@ const SettingsTab = () => {
     joining_allowed,
     join_password,
     can_set_password,
+    password_price,
     crew_only_airlocks,
     can_rename,
   } = data;
   const [newName, setNewName] = useState(ship_name ?? '');
   const [newMemo, setNewMemo] = useState(memo ?? '');
   const [newPassword, setNewPassword] = useState(join_password ?? '');
+  // Same comparison as check_join_password(): trimmed, any case.
+  const enteredPassword = newPassword.trim().toLowerCase();
+  const passwordCosts =
+    !!enteredPassword &&
+    enteredPassword !== (join_password ?? '').trim().toLowerCase();
 
   return (
     <Stack vertical fill>
@@ -428,7 +437,11 @@ const SettingsTab = () => {
                       act('set_password', { password: newPassword })
                     }
                   >
-                    {newPassword ? 'Установить пароль' : 'Очистить'}
+                    {passwordCosts
+                      ? `Установить пароль · ${password_price} деталей`
+                      : newPassword
+                        ? 'Установить пароль'
+                        : 'Очистить'}
                   </Button>
                 </Stack.Item>
               </Stack>

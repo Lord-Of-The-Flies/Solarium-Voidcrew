@@ -9,7 +9,11 @@
  * Re-run that script after editing modular hulls or module maps.
  */
 
+#if defined(ASTRAMILITARUM) && defined(HORUSHERESY)
+#define SHIP_PREVIEW_DIR "Horusheresy/ships/voidcrew/modules/ship_upgrades/previews/"
+#else
 #define SHIP_PREVIEW_DIR "voidcrew/modules/ship_upgrades/previews/"
+#endif
 
 GLOBAL_LIST(ship_preview_manifest)
 

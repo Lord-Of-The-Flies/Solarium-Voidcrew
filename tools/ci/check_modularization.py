@@ -5,8 +5,9 @@ BASE must be the comparison tree (normally the merge base locally, or HEAD^1
 on GitHub's PR merge commit). Only committed changes are inspected.
 
 New DM, TGUI, map and asset files belong in the existing modular directories.
-Upstream source changes need an inline/preceding VOIDCREW EDIT comment, or a
-matching START/END block. An unpaired opening never exempts the rest of a file.
+Upstream source changes need an inline/preceding VOIDCREW EDIT, SOL EDIT or
+SOLARIUM EDIT comment, or a matching START/END block. An unpaired opening never
+exempts the rest of a file.
 Removing marked fork code and moving code into modular files are permitted.
 This checks placement/annotation, not whether an override could replace a hook.
 """
@@ -25,8 +26,8 @@ FRONTEND_SUFFIXES = {".js", ".jsx", ".ts", ".tsx", ".scss", ".css"}
 POLICY = "tools/ci/modularization_exceptions.json"
 # Vendored TGS API updates retain their upstream layout and source comments.
 VENDORED = ("code/modules/tgs/",)
-MARKER = re.compile(r"\bVOIDCREW\s+EDIT\b", re.IGNORECASE)
-BOUNDARY = re.compile(r"\bVOIDCREW\s+EDIT(?:\s+(?:ADDITION|REPLACEMENT|CHANGE|REMOVAL|DELETION))?\s+(START|BEGIN|END)\b|\b(START|BEGIN|END)\s+VOIDCREW\s+EDIT\b", re.IGNORECASE)
+MARKER = re.compile(r"\b(VOIDCREW|SOLARIUM|SOL)\s+EDIT\b", re.IGNORECASE)
+BOUNDARY = re.compile(r"\b(?:VOIDCREW|SOLARIUM|SOL)\s+EDIT(?:\s+(?:ADDITION|REPLACEMENT|CHANGE|REMOVAL|DELETION))?\s+(START|BEGIN|END)\b|\b(START|BEGIN|END)\s+(?:VOIDCREW|SOLARIUM|SOL)\s+EDIT\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -252,10 +253,12 @@ def analyze(text: str, *, frontend=False) -> Source:
         signature = comment.strip()
         for boundary in boundaries:
             kind = (boundary[1] or boundary[2]).upper()
+            family = MARKER.search(boundary[0])[1].upper()
+            family = "SOLARIUM" if family == "SOL" else family
             if kind in ("START", "BEGIN"):
-                pending.append((i, signature))
-            elif pending:
-                start, _ = pending.pop()
+                pending.append((i, signature, family))
+            elif pending and pending[-1][2] == family:
+                start, _, _ = pending.pop()
                 covered.update(range(start, i + 1))
                 gaps.update(range(start + 1, i + 1))
             else:
@@ -270,7 +273,7 @@ def analyze(text: str, *, frontend=False) -> Source:
                     covered.add(following)
                     continued = following + 1 < len(lines) and lines[following].rstrip().endswith("\\")
                     following = following + 1 if continued else None
-    problems.extend((i, signature, "START/BEGIN marker has no matching END.") for i, signature in pending)
+    problems.extend((i, signature, "START/BEGIN marker has no matching END.") for i, signature, _ in pending)
     return Source(lines, comments, code, normalized, covered, gaps, problems)
 
 
@@ -315,7 +318,7 @@ def check_source(path: str, old: Source, new: Source, additions: list[Counter[st
             continue  # Only comments or trailing whitespace changed; DM indentation matters.
         unmarked = [i for i in range(new_start, new_end) if new.code[i] and i not in new.covered]
         if unmarked:
-            findings.append(Finding(path, unmarked[0] + 1, "markers", "Upstream code changed without VOIDCREW EDIT coverage. Use an inline/preceding comment for one line or matching START/END markers for a block."))
+            findings.append(Finding(path, unmarked[0] + 1, "markers", "Upstream code changed without edit marker coverage (VOIDCREW EDIT, SOL EDIT or SOLARIUM EDIT). Use an inline/preceding comment for one line or matching START/END markers for a block."))
         # A replacement with new code is checked on its resulting implementation.
         if any(new.code[new_start:new_end]):
             continue
@@ -329,7 +332,7 @@ def check_source(path: str, old: Source, new: Source, additions: list[Counter[st
             continue
         if new_start in new.gaps:
             continue
-        findings.append(Finding(path, min(new_start + 1, max(len(new.lines), 1)), "markers", "Upstream code was removed without an edit marker or an exact move into modular code. Leave a VOIDCREW EDIT explanation at the removal."))
+        findings.append(Finding(path, min(new_start + 1, max(len(new.lines), 1)), "markers", "Upstream code was removed without an edit marker or an exact move into modular code. Leave a VOIDCREW EDIT, SOL EDIT or SOLARIUM EDIT explanation at the removal."))
     return findings
 
 
