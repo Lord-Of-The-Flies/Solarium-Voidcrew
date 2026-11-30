@@ -46,6 +46,49 @@ def strip_comments(text):
     return "".join(output)
 
 
+def module_source(text, flags=frozenset()):
+    """Select optional-module branches; leave unrelated DM conditions to the compiler.
+
+    The asset auditor defaults to the standalone fleet, even when private submodules
+    happen to be checked out. Unknown conditions retain both branches as before.
+    """
+    known = {"ASTRAMILITARUM", "HORUSHERESY"}
+    stack = []
+    output = []
+    for line in text.splitlines(keepends=True):
+        match = re.match(r'\s*#(ifdef|ifndef|if|elif|else|endif)\b\s*(.*)', line)
+        if match:
+            directive, expression = match.groups()
+            condition = None
+            if directive in {"ifdef", "ifndef"} and expression.strip() in known:
+                condition = expression.strip() in flags
+                if directive == "ifndef":
+                    condition = not condition
+            elif directive in {"if", "elif"}:
+                expression = re.sub(r'defined\((\w+)\)', lambda m: str(m[1] in flags) if m[1] in known else m[0], expression)
+                expression = expression.replace('&&', ' and ').replace('||', ' or ').replace('!', ' not ')
+                if re.fullmatch(r'[\s()TrueFalsandort]+', expression):
+                    try:
+                        condition = bool(eval(expression.strip(), {"__builtins__": {}}, {}))
+                    except (SyntaxError, NameError):
+                        condition = None
+            if directive in {"if", "ifdef", "ifndef"}:
+                stack.append([condition, condition])
+            elif directive == "else" and stack:
+                seen = stack[-1][1]
+                stack[-1] = [None if seen is None else not seen, True]
+            elif directive == "elif" and stack:
+                seen = stack[-1][1]
+                active = False if seen is True else (None if seen is None else condition)
+                stack[-1] = [active, True if seen is True or active is True else active]
+            elif directive == "endif" and stack:
+                stack.pop()
+            output.append('\n')
+        else:
+            output.append(line if not any(state[0] is False for state in stack) else '\n')
+    return ''.join(output)
+
+
 def included_sources(root):
     """Only included DM files count; editor JSON and unused source do not."""
     seen = set()
@@ -55,7 +98,7 @@ def included_sources(root):
         if path in seen or not path.exists():
             return
         seen.add(path)
-        text = strip_comments(path.read_text(encoding="utf-8"))
+        text = module_source(strip_comments(path.read_text(encoding="utf-8")))
         yield path, text
         for name in re.findall(r'^\s*#include\s+"([^"]+\.(?:dm|dme))"', text, re.M):
             child = path.parent / name.replace("\\", "/")

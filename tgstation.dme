@@ -7024,20 +7024,30 @@
 #include "voidcrew\mapping\ship_crew\patrol_bee.dm"
 #include "voidcrew\mapping\ship_crew\squab.dm"
 #include "voidcrew\mapping\shuttles\_shuttle.dm"
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\mapping\shuttles\bogatyr.dm"
+#endif
 #include "voidcrew\mapping\shuttles\box.dm"
 #include "voidcrew\mapping\shuttles\boyardee.dm"
 #include "voidcrew\mapping\shuttles\boyardee_b.dm"
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\mapping\shuttles\delta.dm"
+#endif
 #include "voidcrew\mapping\shuttles\dwayne.dm"
 #include "voidcrew\mapping\shuttles\energia.dm"
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\mapping\shuttles\goon.dm"
+#endif
 #include "voidcrew\mapping\shuttles\high.dm"
 #include "voidcrew\mapping\shuttles\hightide.dm"
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\mapping\shuttles\hiryu_class_carrier.dm"
+#endif
 #include "voidcrew\mapping\shuttles\honk.dm"
 #include "voidcrew\mapping\shuttles\irish.dm"
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\mapping\shuttles\kilo.dm"
+#endif
 #include "voidcrew\mapping\shuttles\lamia.dm"
 #include "voidcrew\mapping\shuttles\libertatia.dm"
 #include "voidcrew\mapping\shuttles\luxembourg.dm"
@@ -7045,12 +7055,20 @@
 #include "voidcrew\mapping\shuttles\meta.dm"
 #include "voidcrew\mapping\shuttles\metis.dm"
 #include "voidcrew\mapping\shuttles\midway.dm"
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\mapping\shuttles\nanobead.dm"
+#endif
 #include "voidcrew\mapping\shuttles\nt_patrol.dm"
 #include "voidcrew\mapping\shuttles\osprey.dm"
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\mapping\shuttles\patrol_bee.dm"
+#endif
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\mapping\shuttles\pill.dm"
+#endif
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\mapping\shuttles\pill_black.dm"
+#endif
 #include "voidcrew\mapping\shuttles\pirate_default.dm"
 #include "voidcrew\mapping\shuttles\pirate_dutchman.dm"
 #include "voidcrew\mapping\shuttles\pirate_geode.dm"
@@ -7060,12 +7078,18 @@
 #include "voidcrew\mapping\shuttles\pirate_medieval.dm"
 #include "voidcrew\mapping\shuttles\pirate_silverscale.dm"
 #include "voidcrew\mapping\shuttles\pubby.dm"
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\mapping\shuttles\scarab.dm"
+#endif
 #include "voidcrew\mapping\shuttles\spitfire.dm"
 #include "voidcrew\mapping\shuttles\test_modular.dm"
 #include "voidcrew\mapping\shuttles\nanotrasen\bead.dm"
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\mapping\shuttles\nanotrasen\phalanx.dm"
+#endif
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\mapping\shuttles\nanotrasen\squab.dm"
+#endif
 #include "voidcrew\mapping\shuttles\nanotrasen\thunderbird.dm"
 #include "voidcrew\mapping\shuttles\syndicate\blackbeard.dm"
 #include "voidcrew\mapping\shuttles\syndicate\geneva.dm"
@@ -7969,18 +7993,40 @@
 #include "voidcrew\modules\ship_upgrades\ship_preview_assets.dm"
 #include "voidcrew\modules\ship_upgrades\ship_upgrade_selector.dm"
 #include "voidcrew\modules\ship_upgrades\shuttle_manipulator.dm"
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\modules\ship_upgrades\ships\delta.dm"
+#endif
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\modules\ship_upgrades\ships\goon.dm"
+#endif
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\modules\ship_upgrades\ships\hiryu_class_carrier.dm"
+#endif
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\modules\ship_upgrades\ships\kilo.dm"
+#endif
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\modules\ship_upgrades\ships\nanobead.dm"
+#endif
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\modules\ship_upgrades\ships\patrol_bee.dm"
+#endif
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\modules\ship_upgrades\ships\phalanx.dm"
+#endif
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\modules\ship_upgrades\ships\pill.dm"
+#endif
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\modules\ship_upgrades\ships\scarab.dm"
+#endif
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\modules\ship_upgrades\ships\squab.dm"
+#endif
 #include "voidcrew\modules\ship_upgrades\ships\test_modular.dm"
+#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
 #include "voidcrew\modules\ship_upgrades\workshop\bogatyr.dm"
+#endif
 #include "voidcrew\modules\shiptest_guns\rifles\designs.dm"
 #include "voidcrew\modules\shiptest_guns\rifles\skm.dm"
 #include "voidcrew\modules\shiptest_guns\rifles\woodsman.dm"

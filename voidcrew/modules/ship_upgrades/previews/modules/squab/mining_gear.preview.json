@@ -8,39 +8,7 @@
    ],
    "height": 3,
    "png": "squab_mining_gear.png",
-   "src_md5": "b213ca47b883a9f51cfb3b3a040bb047",
-   "themes": {
-    "cheap_frigate": {
-     "connector": [
-      1,
-      1
-     ],
-     "height": 3,
-     "png": "squab_mining_gear_cheap_frigate.png",
-     "src_md5": "9edf4f37714898297266d20a308dcf87",
-     "width": 4
-    },
-    "standard": {
-     "connector": [
-      1,
-      1
-     ],
-     "height": 3,
-     "png": "squab_mining_gear_standard.png",
-     "src_md5": "79ab82de78775b06ed646b2904fa54e5",
-     "width": 4
-    },
-    "the_patrolboat": {
-     "connector": [
-      1,
-      1
-     ],
-     "height": 3,
-     "png": "squab_mining_gear_the_patrolboat.png",
-     "src_md5": "9cb7733c8f9ec66cb1e780a071399058",
-     "width": 4
-    }
-   },
+   "src_md5": "a9628df1763bfff437ecaf14f9821c7d",
    "width": 4
   }
  },

@@ -292,6 +292,7 @@
 		ADD_NEWLINE_IF_NECESSARY(.)
 		. += "<b>Quirks:</b> [get_quirk_string(FALSE, CAT_QUIRK_ALL)]"
 
+#if defined(ASTRAMILITARUM) && defined(HORUSHERESY)
 	// ERP port: flavor text preview + link to the examine TGUI
 	var/flavor_text_link = get_flavor_text()
 	if(flavor_text_link)
@@ -317,6 +318,7 @@
 			var/rr_pref = client.prefs.read_preference(/datum/preference/toggle/be_round_removed)
 			. += span_notice("Round Removal: <b>[rr_pref ? "Yes" : "No"]</b>")
 
+#endif
 	SEND_SIGNAL(src, COMSIG_ATOM_EXAMINE, user, .)
 	if(length(.))
 		.[1] = "<span class='info'>" + .[1]

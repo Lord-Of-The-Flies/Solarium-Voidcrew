@@ -1754,5 +1754,48 @@
       "local_commit": "a7a7e61aad4d3386b65582977a15c7041cbc7b88",
       "reason": "Existing translated one-channel notification workflow retargeted to SOLARIS-Collective/Solarium-Voidcrew. Discord secret remains DISCORD_PR_GITHUB_WEBHOOK_URL; no secret stored or messages sent."
     }
-  ]
+  ],
+  "ship_content_split": {
+    "date": "2026-11-30",
+    "decision": "Use official ship definitions, maps, modules and previews; discard previous Solarium Squab overrides. Keep faction/subfaction integration.",
+    "upstream_source": "8ba4cb246dbeaac5d1a301fd2bff3dec2d5f6180",
+    "content": "Horusheresy/ships",
+    "registration": "Astramilitarum/code/modules/ship_upgrades/ship_content.dm",
+    "horusheresy_commit": "64cba7acd3bd6a3f38191b29b0eecf714d6a24f3",
+    "astramilitarum_commit": "4a9b61a05454de5e8f6a109b0a7d044949eb28c2",
+    "optional_activation": "ASTRAMILITARUM && HORUSHERESY; all other combinations use root fleet definitions and maps",
+    "hulls": 12,
+    "definition_files": 23,
+    "official_snapshot_files_verified": 1116,
+    "validation": {
+      "compilation": {
+        "public": {
+          "result": "0 errors, 3 standard Dream Maker warnings",
+          "log": "ships-public-build.local.log"
+        },
+        "astra": {
+          "result": "0 errors, 3 standard Dream Maker warnings",
+          "log": "ships-astra-build.local.log"
+        },
+        "horus": {
+          "result": "0 errors, 3 standard Dream Maker warnings",
+          "log": "ships-horus-build.local.log"
+        },
+        "private": {
+          "result": "0 errors, 3 standard Dream Maker warnings",
+          "log": "ships-private-build.local.log"
+        }
+      },
+      "python_tests": "183 test cases: 182 passed, 1 skipped",
+      "asset_audit": "Standalone hull/module/PNG references valid; private include and map paths verified for all four flag combinations.",
+      "previews": "Both root and private previews match their maps; 437 private PNG references resolve.",
+      "runtime": "Not tested on a running game server."
+    },
+    "compatibility_fixes": [
+      "Guard ERP-only examine/accessory references with both module flags.",
+      "Provide a standalone mutant icon-state cache when ERP is absent.",
+      "Include chat translation for Astramilitarum-only builds without loading ERP.",
+      "Make asset audit respect optional-module include branches."
+    ]
+  }
 }
