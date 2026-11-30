@@ -115,7 +115,6 @@ export function ClassesPage(props) {
   const classKeys = Object.keys(classInfo);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [, refresh] = useState(0);
 
   if (!serverData) {
     return;
@@ -133,20 +132,8 @@ export function ClassesPage(props) {
     (quirk: Quirk) => quirk.display_name || quirk.name,
   );
 
-  function selectClass(key: string, quirk: Quirk) {
+  function selectClass(quirk: Quirk) {
     act('set_astramilitarum_class', { quirk: quirk.name });
-
-    if (selectedKey === key) {
-      data.selected_quirks = data.selected_quirks.filter(
-        (selected) => !classKeys.includes(selected),
-      );
-    } else {
-      data.selected_quirks = data.selected_quirks
-        .filter((selected) => !classKeys.includes(selected))
-        .concat(key);
-    }
-
-    refresh((value) => value + 1);
   }
 
   const availableClasses = classKeys
@@ -196,7 +183,7 @@ export function ClassesPage(props) {
                         ? 'Этот класс несовместим с выбранной расой.'
                         : undefined
                     }
-                    onClick={() => selectClass(key, quirk)}
+                    onClick={() => selectClass(quirk)}
                   />
                 );
               })
@@ -230,7 +217,7 @@ export function ClassesPage(props) {
               <ClassEntry
                 quirk={selectedQuirk}
                 selected
-                onClick={() => selectClass(selectedKey, selectedQuirk)}
+                onClick={() => selectClass(selectedQuirk)}
               />
             ) : (
               <Box p={2}>Класс не выбран. Выберите класс слева.</Box>
