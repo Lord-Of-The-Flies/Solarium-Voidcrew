@@ -28,6 +28,7 @@ import * as voidcrewFeatures from 'voidcrew_tgui/preferences/features';
 for (const [featureKey, feature] of Object.entries(voidcrewFeatures)) {
   features[featureKey] = feature as Feature<unknown>;
 }
+// VOIDCREW EDIT END
 
 // VOIDCREW EDIT: SOLARIUM - private preferences share the host rendering contract.
 Object.assign(features, erpFeatures);

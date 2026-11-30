@@ -236,7 +236,6 @@
 		previous_parent.other_atmos_machines -= src
 		if(custom_reconcilation)
 			previous_parent.require_custom_reconcilation -= src
-	// VOIDCREW EDIT END
 
 // VOIDCREW EDIT END
 /obj/machinery/atmospherics/components/return_pipenet(obj/machinery/atmospherics/target_component = nodes[1]) //returns parents[1] if called without argument

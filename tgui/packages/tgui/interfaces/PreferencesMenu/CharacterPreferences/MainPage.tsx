@@ -624,4 +624,4 @@ export function MainPage(props: MainPageProps) {
     </>
   );
 }
-// VOIDCREW EDIT END
+// VOIDCREW EDIT: end of the optional Solarium constructor layout.

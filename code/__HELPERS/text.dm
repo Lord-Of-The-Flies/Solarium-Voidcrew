@@ -251,6 +251,7 @@
 #undef NUMBERS_DETECTED
 #undef LETTERS_DETECTED
 
+// VOIDCREW EDIT: permissive_sanitize_name was removed upstream; optional ERP compatibility lives in solarium/erp_compat.dm.
 /// Helper proc to check if a name is valid for the IC filter
 /proc/filter_name_ic(name)
 	for(var/bad_name in list("space", "floor", "wall", "r-wall", "monkey", "unknown", "inactive ai")) //prevents these common metagamey names

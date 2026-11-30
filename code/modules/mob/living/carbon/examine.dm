@@ -292,6 +292,7 @@
 		ADD_NEWLINE_IF_NECESSARY(.)
 		. += "<b>Quirks:</b> [get_quirk_string(FALSE, CAT_QUIRK_ALL)]"
 
+// VOIDCREW EDIT START: ERP integration is optional; preserve standalone builds.
 #if defined(ASTRAMILITARUM) && defined(HORUSHERESY)
 	// ERP port: flavor text preview + link to the examine TGUI
 	var/flavor_text_link = get_flavor_text()
@@ -319,6 +320,7 @@
 			. += span_notice("Round Removal: <b>[rr_pref ? "Yes" : "No"]</b>")
 
 #endif
+// VOIDCREW EDIT END
 	SEND_SIGNAL(src, COMSIG_ATOM_EXAMINE, user, .)
 	if(length(.))
 		.[1] = "<span class='info'>" + .[1]

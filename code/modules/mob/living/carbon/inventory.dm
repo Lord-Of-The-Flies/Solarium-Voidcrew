@@ -392,6 +392,7 @@
 	to_chat(src, span_notice("Your internals disconnect from [external || internal] and the valve closes."))
 	close_all_airtanks()
 
+// VOIDCREW EDIT: log_internals_cutoff moved to voidcrew/edits/modules/mob/living/carbon/inventory.dm.
 /**
  * Toggles the given internal air tank open, or close the currently open one, if a compatible breathing apparatus is found.
  * Returns TRUE if the tank was opened successfully.

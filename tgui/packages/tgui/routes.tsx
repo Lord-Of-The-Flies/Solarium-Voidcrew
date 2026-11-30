@@ -57,6 +57,7 @@ function RefreshingWindow() {
   );
 }
 
+// VOIDCREW EDIT START: embedded lobby loading must not change skin geometry.
 // Embedded skin controls must never mount Window, including during a refresh:
 // Window restores popup geometry (400x600) onto Byond.windowId.
 function EmbeddedLobbyLoading() {
@@ -67,10 +68,13 @@ function EmbeddedLobbyLoading() {
   );
 }
 
+// VOIDCREW EDIT END
+
 // Get the component for the current route
 export function getRoutedComponent() {
   const { suspended, config } = useBackend();
   const { kitchenSink = false } = useDebug();
+  // VOIDCREW EDIT START: keep loading and suspended states inside the lobby control.
   const embeddedLobby =
     config?.interface?.name === 'LobbyTerminal' ||
     Byond.windowId === 'lobby_browser' ||
@@ -79,6 +83,8 @@ export function getRoutedComponent() {
   if (embeddedLobby && (suspended || config?.refreshing || !config?.interface?.name)) {
     return EmbeddedLobbyLoading;
   }
+
+  // VOIDCREW EDIT END
 
   if (suspended) {
     return SuspendedWindow;
