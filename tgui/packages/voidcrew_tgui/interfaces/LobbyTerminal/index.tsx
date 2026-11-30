@@ -17,7 +17,7 @@ import { CharacterTab } from './CharacterTab';
 import { CrewsTab } from './CrewsTab';
 import { Header, TABS } from './Header';
 import { HousingTab } from './HousingTab';
-import { computeLayout, START_KEY_W } from './layout';
+import { computeLayout, DISCORD_KEY_W, START_KEY_W } from './layout';
 import { Confirmed, NoticeLine } from './Notice';
 import { NAV_CSS, NavProvider } from './nav';
 import { type Grid, GridContext, TERM_CSS } from './term';
@@ -109,6 +109,8 @@ export function LobbyTerminal() {
   const startKey =
     !!data.localhost_admin &&
     (data.phase === 'loading' || data.phase === 'pregame');
+  const extraDeckWidth =
+    (startKey ? START_KEY_W : 0) + (data.discord ? DISCORD_KEY_W : 0);
   const layout = useMemo(
     () =>
       computeLayout(
@@ -116,9 +118,9 @@ export function LobbyTerminal() {
         pane.h,
         pane.dpr,
         advance,
-        startKey ? START_KEY_W : 0,
+        extraDeckWidth,
       ),
-    [pane.w, pane.h, pane.dpr, advance, startKey],
+    [pane.w, pane.h, pane.dpr, advance, extraDeckWidth],
   );
   const grid: Grid = useMemo(
     () => ({

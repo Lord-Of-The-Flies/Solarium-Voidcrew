@@ -18,6 +18,8 @@ export const BEZEL = {
 
 /** 1x width the localhost START key adds to the deck (52 px key plus its 4 px gap). */
 export const START_KEY_W = 56;
+/** Extra tray width when Discord is visible (60 px button and 4 px spacing). */
+export const DISCORD_KEY_W = 64;
 
 /** Below this many columns or rows, tabs use their narrow (one panel at a time) layout. */
 export const NARROW_COLS = 96;
@@ -64,7 +66,11 @@ export function computeLayout(
     1,
     4,
   );
-  const sDevice = Math.max(1, Math.round(sCss * ratio));
+  // Rounding up for Windows scaling must not make the deck wider than its pane.
+  const fitDevice = Math.floor(
+    Math.min(paneW / (BEZEL.minWidth + extraW), paneH / BEZEL.baseHeight) * ratio,
+  );
+  const sDevice = Math.max(1, Math.min(Math.round(sCss * ratio), fitDevice));
   const s = sDevice / ratio;
 
   const sx = BEZEL.screenSide * s;
