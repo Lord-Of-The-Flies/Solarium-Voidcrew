@@ -71,6 +71,7 @@
 
 
 /// Scans over the inbound created_atoms from lazy templates
+// VOIDCREW EDIT START - PR #123: ship systems and overmap integration.
 /obj/machinery/quantum_server/proc/on_template_loaded(datum/lazy_template/source, list/created_atoms)
 	SIGNAL_HANDLER
 
@@ -81,11 +82,13 @@
 			// ismegafauna() also covers /mob/living/basic/boss, which has no
 			// make_virtual_megafauna() - calling it on one is a runtime.
 			if(ismegafauna(creature))
+				// VOIDCREW EDIT START: research limits virtual megafauna conversion to supported mobs.
 				if(istype(creature, /mob/living/simple_animal/hostile/megafauna))
 					var/mob/living/simple_animal/hostile/megafauna/boss = creature
 					boss.make_virtual_megafauna()
 				else
 					stack_trace("bitrunning: [creature.type] has no virtual megafauna nerf, it keeps full loot inside the domain")
+				// VOIDCREW EDIT END
 				continue
 
 			mutation_candidate_refs.Add(WEAKREF(creature))
@@ -117,6 +120,7 @@
 
 
 /// Handles when cybercops are summoned into the area or ghosts click a ghost role spawner
+// VOIDCREW EDIT END
 /obj/machinery/quantum_server/proc/on_threat_created(datum/source, mob/living/threat)
 	SIGNAL_HANDLER
 

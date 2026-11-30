@@ -74,11 +74,11 @@
 	return ..()
 // SOL-EDIT END
 
-/// Voidcrew's overmap-scale landmarks: the system star and trader outpost interiors.
+/// Voidcrew's overmap-scale landmarks: the system star and trader outposts.
 // SOL-EDIT START
 /proc/is_overmap_location_poi(atom/poi)
 	return istype(poi, /obj/structure/overmap/star) \
-		|| istype(poi, /obj/effect/landmark/tradepost_orbit_token)
+		|| istype(poi, /obj/structure/overmap/trader_outpost)
 // SOL-EDIT END
 
 /// Labels Voidcrew's orbit entries so they aren't just a bare name among the anomalies.
@@ -109,7 +109,7 @@
  */
 // SOL-EDIT START
 /proc/get_overmap_location_label(atom/poi)
-	if(istype(poi, /obj/effect/landmark/tradepost_orbit_token))
+	if(istype(poi, /obj/structure/overmap/trader_outpost))
 		return "Trade Outpost"
 	if(istype(poi, /obj/structure/overmap/star))
 		var/obj/structure/overmap/star/star = poi

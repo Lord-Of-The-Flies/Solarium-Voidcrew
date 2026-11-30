@@ -1,6 +1,6 @@
 /obj/machinery/computer/nanite_cloud_controller
 	name = "nanite programmer"
-	desc = "Downloads nanite programs from the techweb servers, edits them, and stores and controls nanite cloud backups. Cloud networks are local to the ship this console is aboard: nanites can only join one by having their cloud ID set in a nanite chamber on the same ship, and cloud IDs on other ships are separate networks even if the numbers match."
+	desc = "A console for programming nanites and storing cloud backups."
 	icon = 'voidcrew/modules/nanites/icons/research.dmi'
 	icon_state = "nanite_cloud_controller"
 	circuit = /obj/item/circuitboard/computer/nanite_cloud_controller
@@ -104,6 +104,17 @@
 		return null
 	return program.rules[index]
 
+/// Moves [program] one step up (-1) or down (1) in a backup. Sync installs programs in this order.
+/obj/machinery/computer/nanite_cloud_controller/proc/move_backup_program(datum/component/nanites/nanites, datum/nanite_program/program, offset)
+	var/index = nanites?.programs.Find(program)
+	if(!index)
+		return FALSE
+	var/target = index + offset
+	if(target < 1 || target > length(nanites.programs))
+		return FALSE
+	nanites.programs.Swap(index, target)
+	return TRUE
+
 /obj/machinery/computer/nanite_cloud_controller/proc/generate_backup(cloud_id, mob/user)
 	// Backups work without research; only carry a disk link while it is local.
 	validate_research_site(linked_techweb)
@@ -135,6 +146,7 @@
 		data["name"] = current_program.name
 		data["desc"] = current_program.desc
 		data["use_rate"] = current_program.use_rate
+		data["load"] = current_program.capacity_cost()
 		data["can_trigger"] = current_program.can_trigger
 		data["trigger_cost"] = current_program.trigger_cost
 		data["trigger_cooldown"] = current_program.trigger_cooldown / 10
@@ -173,12 +185,15 @@
 			data["cloud_backup"] = TRUE
 			var/list/cloud_programs = list()
 			var/id = 1
+			var/cloud_load = 0
 			for(var/datum/nanite_program/P in nanites.programs)
+				cloud_load += P.capacity_cost()
 				var/list/cloud_program = list()
 				cloud_program["name"] = P.name
 				cloud_program["desc"] = P.desc
 				cloud_program["id"] = id
 				cloud_program["use_rate"] = P.use_rate
+				cloud_program["load"] = P.capacity_cost()
 				cloud_program["can_trigger"] = P.can_trigger
 				cloud_program["trigger_cost"] = P.trigger_cost
 				cloud_program["trigger_cooldown"] = P.trigger_cooldown / 10
@@ -214,6 +229,7 @@
 				id++
 				cloud_programs += list(cloud_program)
 			data["cloud_programs"] = cloud_programs
+			data["cloud_load"] = cloud_load
 	else
 		var/list/backup_list = list()
 		for(var/datum/nanite_cloud_backup/backup as anything in cloud_backups)
@@ -222,6 +238,25 @@
 			backup_list += list(cloud_backup)
 		data["cloud_backups"] = backup_list
 	return data
+
+/// Check the whole backup against the receiver's live research before replacing any programs.
+/obj/machinery/computer/nanite_cloud_controller/proc/can_import_backup(list/programs)
+	if(QDELETED(linked_techweb))
+		unsync_research_servers()
+		return FALSE
+	if(!validate_research_site(linked_techweb) || !islist(programs))
+		return FALSE
+	var/list/researched_program_types = list()
+	for(var/design_id in linked_techweb.researched_designs)
+		var/datum/design/nanites/design = linked_techweb.isDesignResearchedID(design_id)
+		if(!istype(design) || QDELETED(design) || !(design.build_type & NANITE_PROGRAM) || !ispath(design.program_type, /datum/nanite_program))
+			continue
+		researched_program_types[design.program_type] = TRUE
+	// Do not filter this loop: an invalid entry must reject the entire backup.
+	for(var/datum/nanite_program/program as anything in programs)
+		if(!istype(program) || QDELETED(program) || !researched_program_types[program.type])
+			return FALSE
+	return TRUE
 
 /obj/machinery/computer/nanite_cloud_controller/ui_static_data(mob/user)
 	var/list/data = list()
@@ -241,6 +276,7 @@
 		program_design["id"] = D.id
 		program_design["name"] = D.name
 		program_design["desc"] = D.desc
+		program_design["load"] = nanite_program_type_capacity_cost(D.program_type)
 		data["programs"][cat_name] += list(program_design)
 
 	if(!length(data["programs"]))
@@ -299,6 +335,14 @@
 				log_game("[key_name(usr)] deleted program [P.name] from cloud #[current_view]")
 				qdel(P)
 			. = TRUE
+		if("move_program")
+			var/datum/nanite_cloud_backup/backup = get_backup(current_view)
+			if(backup)
+				var/datum/nanite_program/P = get_ui_program(backup.nanites, params["program_id"], usr)
+				var/offset = text2num(params["offset"])
+				if(P && (offset == 1 || offset == -1))
+					move_backup_program(backup.nanites, P, offset)
+			. = TRUE
 		if("add_rule")
 			if(istype(current_program, /datum/nanite_program/sensor))
 				var/datum/nanite_program/sensor/rule_template = current_program
@@ -352,9 +396,12 @@
 						disk.backup += program.copy()
 			. = TRUE
 		if("load_backup")
-			if(disk)
+			if(!QDELETED(disk) && disk.loc == src)
 				var/datum/nanite_cloud_backup/backup = get_backup(current_view)
 				if(backup)
+					if(!can_import_backup(disk.backup))
+						to_chat(usr, span_warning("Backup refused."))
+						return TRUE
 					playsound(src, 'sound/machines/terminal/terminal_prompt.ogg', 25, FALSE)
 					var/datum/component/nanites/nanites = backup.nanites
 					QDEL_LIST(nanites.programs)

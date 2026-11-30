@@ -11,7 +11,7 @@ jobs:
   notify:
     name: Уведомление ${{ matrix.channel }}
     if: >-
-      github.repository == 'voidcrew/Voidcrew' &&
+      github.repository == 'SOLARIS-Collective/Solarium-Voidcrew' &&
       (github.event_name == 'workflow_dispatch' ||
        github.event.action == 'opened' ||
        (github.event.action == 'closed' && github.event.pull_request.merged == true))
@@ -41,22 +41,22 @@ jobs:
 
           if os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch":
               payload = {
-                  "content": "Pull request notifications for **voidcrew/Voidcrew** are enabled: opened and merged PRs only.",
+                  "content": f"Уведомления о PR для **{os.environ['GITHUB_REPOSITORY']}** включены: открытие и слияние.",
               }
           else:
               pr = event["pull_request"]
               action = event["action"]
               if action == "opened":
-                  verb, color, timestamp = "opened", 0x238636, pr["created_at"]
+                  verb, color, timestamp = "открыл(а)", 0x238636, pr["created_at"]
               elif action == "closed" and pr.get("merged") is True:
-                  verb, color, timestamp = "merged", 0x8957E5, pr["merged_at"]
+                  verb, color, timestamp = "влил(а)", 0x8957E5, pr["merged_at"]
               else:
                   raise SystemExit(0)
               payload = {
                   "embeds": [{
                       "title": f"#{pr['number']}: {pr['title']}"[:256],
                       "url": pr["html_url"],
-                      "description": f"**{event['sender']['login']}** {verb} a pull request.",
+                      "description": f"**{event['sender']['login']}** {verb} pull request.",
                       "color": color,
                       "timestamp": timestamp,
                       "footer": {"text": event["repository"]["full_name"]},
@@ -70,7 +70,7 @@ jobs:
           request = Request(
               webhook_url + "?wait=true",
               data=json.dumps(payload).encode("utf-8"),
-              headers={"Content-Type": "application/json", "User-Agent": "Voidcrew-PR-Notifications"},
+              headers={"Content-Type": "application/json", "User-Agent": "Solarium-PR-Notifications"},
               method="POST",
           )
           try:

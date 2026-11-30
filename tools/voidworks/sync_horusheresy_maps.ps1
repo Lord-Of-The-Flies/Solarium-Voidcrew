@@ -16,6 +16,13 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $src = Join-Path $root 'Horusheresy\_maps'
 $dst = Join-Path $root 'voidcrew\_maps\horusheresy'
 
+# Keep cleanup inside this checkout, even when the helper is launched elsewhere.
+$mirrorPath = [IO.Path]::GetFullPath($dst)
+$checkoutPrefix = [IO.Path]::GetFullPath($root).TrimEnd('\') + '\'
+if (-not $mirrorPath.StartsWith($checkoutPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+    throw "Mirror cleanup must stay inside the checkout: $mirrorPath"
+}
+
 if (-not (Test-Path -LiteralPath $src)) {
     throw "Map source folder not found: $src"
 }
@@ -25,7 +32,9 @@ if (-not (Test-Path -LiteralPath $src)) {
 $existing = Get-Item -LiteralPath $dst -ErrorAction SilentlyContinue
 if ($existing) {
     if ($existing.LinkType -eq 'Junction') {
-        cmd /c rmdir "$dst"
+        [IO.Directory]::Delete($mirrorPath)
+    } elseif ($existing.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw "Unsupported mirror link type: $dst"
     } else {
         Remove-Item -LiteralPath $dst -Recurse -Force
     }
@@ -46,9 +55,8 @@ Get-ChildItem -LiteralPath $src -Recurse -File -Filter '*.dmm' | ForEach-Object 
 
 Write-Host "Done: linked $count map(s) into $dst"
 
-# Horusheresy maps take precedence over same-named maps in voidcrew/_maps.
-# Warn if a duplicate is still there: Voidworks would list both, and the
-# voidcrew copy is the obsolete one.
+# Both official and private map variants remain available. Warn about matching
+# names so mappers choose the private path intentionally; neither is obsolete.
 $horusNames = @{}
 Get-ChildItem -LiteralPath $src -Recurse -File -Filter '*.dmm' | ForEach-Object {
     $horusNames[$_.Name.ToLowerInvariant()] = $true
@@ -64,7 +72,7 @@ Get-ChildItem -LiteralPath $voidcrewMaps -Recurse -File -Filter '*.dmm' | ForEac
 }
 
 if ($duplicates.Count -gt 0) {
-    Write-Warning "Found $($duplicates.Count) duplicate map(s) in voidcrew/_maps. Horusheresy versions take precedence; remove these so Voidworks does not list both:"
+    Write-Warning "Found $($duplicates.Count) matching map name(s) in voidcrew/_maps. Keep official maps for standalone builds; choose the Horusheresy mirror path when editing the private variant:"
     $duplicates | ForEach-Object { Write-Warning "  $_" }
 }
 else {

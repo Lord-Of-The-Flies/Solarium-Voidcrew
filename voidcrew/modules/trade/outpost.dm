@@ -30,19 +30,17 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 /datum/map_template/trader_outpost
 	name = "Trader Outpost"
 
-// SOL-EDIT START - карты аванпостов переехали в подмодуль Horusheresy
 /datum/map_template/trader_outpost/black_market
 	name = "Trader Outpost - Undertow Exchange"
-	mappath = "Horusheresy/_maps/tradeposts/trader_outpost_black_market.dmm"
+	mappath = "voidcrew/_maps/map_files/outposts/trader_outpost_black_market.dmm"
 
 /datum/map_template/trader_outpost/outfitter
 	name = "Trader Outpost - Quartermain Depot"
-	mappath = "Horusheresy/_maps/tradeposts/trader_outpost_outfitter.dmm"
+	mappath = "voidcrew/_maps/map_files/outposts/trader_outpost_outfitter.dmm"
 
 /datum/map_template/trader_outpost/general
 	name = "Trader Outpost - Waystation Halcyon"
-	mappath = "Horusheresy/_maps/tradeposts/trader_outpost_general.dmm"
-// SOL-EDIT END
+	mappath = "voidcrew/_maps/map_files/outposts/trader_outpost_general.dmm"
 
 /obj/structure/overmap/trader_outpost
 	name = "trader outpost"
@@ -71,7 +69,6 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	var/loading = FALSE
 	// Berth/elevator host vars (berths, lobby_alcove_turfs, lobby_panels,
 	// template_bottom_left) live on /obj/structure/overmap, see _overmap.dm.
-	// orbit_token, the ghost orbit anchor, lives in outpost_orbit.dm. // SOL-EDIT
 	/// Ships under trade embargo: ship -> world.time the embargo ends
 	var/list/embargoed_ships = list()
 	/// Minds that committed violence here: mind -> world.time the mark lapses (turret targets, refused service)
@@ -92,6 +89,9 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	var/list/obj/machinery/porta_turret/outpost/turrets = list()
 	/// Looping timer id for the supply convoy restock
 	var/restock_timer
+	/// Board clock is independent of visits, acceptance and the supply convoy.
+	var/next_contract_refill = 0
+	var/contract_refill_timer
 
 /// A market, as against a crew's own colony. Both are "Outposts" on the readout.
 /obj/structure/overmap/trader_outpost/get_contact_variant()
@@ -105,7 +105,23 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	GLOB.trader_outposts += src
 	berths = new /list(OUTPOST_MAX_BERTHS)
 	ensure_main_shop()
-	restock_timer = addtimer(CALLBACK(src, PROC_REF(convoy_restock)), OUTPOST_RESTOCK_INTERVAL, TIMER_STOPPABLE | TIMER_LOOP)
+	if(SSovermap_zones.initialized)
+		start_contract_offers()
+	else
+		RegisterSignal(SSovermap_zones, COMSIG_SUBSYSTEM_POST_INITIALIZE, PROC_REF(on_contract_zones_ready))
+	restock_timer = addtimer(CALLBACK(src, PROC_REF(convoy_restock)), OUTPOST_RESTOCK_INTERVAL, TIMER_STOPPABLE | TIMER_LOOP | TIMER_DELETE_ME)
+
+/// Overmap construction precedes zone assignment; no contract may quote an unzoned site.
+/obj/structure/overmap/trader_outpost/proc/on_contract_zones_ready(datum/source)
+	SIGNAL_HANDLER
+	UnregisterSignal(source, COMSIG_SUBSYSTEM_POST_INITIALIZE)
+	INVOKE_ASYNC(src, PROC_REF(start_contract_offers))
+
+/obj/structure/overmap/trader_outpost/proc/start_contract_offers()
+	if(QDELETED(src) || contract_refill_timer || !SSovermap_zones.initialized)
+		return
+	ensure_shop_offers()
+	contract_refill_timer = addtimer(CALLBACK(src, PROC_REF(ensure_shop_offers)), OUTPOST_CONTRACT_REFILL_INTERVAL, TIMER_STOPPABLE | TIMER_LOOP | TIMER_DELETE_ME)
 
 /**
  * Creates the main shop on first need. SSovermap spawns outposts and pre-loads
@@ -122,6 +138,10 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	return shop
 
 /obj/structure/overmap/trader_outpost/Destroy()
+	UnregisterSignal(SSovermap_zones, COMSIG_SUBSYSTEM_POST_INITIALIZE)
+	if(contract_refill_timer)
+		deltimer(contract_refill_timer)
+		contract_refill_timer = null
 	if(restock_timer)
 		deltimer(restock_timer)
 		restock_timer = null
@@ -138,6 +158,7 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	QDEL_LIST_ASSOC_VAL(extra_shops)
 	template_bottom_left = null
 	embargoed_ships.Cut()
+	clear_checkpoint_state()
 	aggressor_minds.Cut()
 	aggressor_strikes.Cut()
 	aggressor_strike_times.Cut()
@@ -146,71 +167,58 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	turrets.Cut()
 	traders.Cut()
 	trader = null
+	loaded = FALSE
+	QDEL_NULL(reservation)
+	QDEL_NULL(outpost_template)
 	return ..()
 
 /obj/structure/overmap/trader_outpost/examine(mob/user)
 	. = ..()
 	. += span_notice("All vessels welcome. Vouchers and credits honored. Violence is bad for business.")
 
+/obj/structure/overmap/trader_outpost/start_level_load(mob/user, obj/structure/overmap/ship/waiting_ship)
+	INVOKE_ASYNC(src, PROC_REF(load_level))
+
+/obj/structure/overmap/trader_outpost/is_loading()
+	return loading
+
+/obj/structure/overmap/trader_outpost/is_loaded()
+	return loaded
+
 /**
  * Loads the outpost interior into a turf reservation (same approach as space ruins),
  * but permanently, outposts never unload.
  */
 /obj/structure/overmap/trader_outpost/proc/load_level()
-	if(reservation || loading)
-		return
+	if(loaded || loading)
+		return loaded
 	loading = TRUE
-
-	if(!outpost_template)
-		outpost_template = new template_type
-
-	if(!outpost_template.width || !outpost_template.height)
-		log_mapping("TRADER OUTPOST: Template '[outpost_template.name]' has no dimensions, cannot load.")
-		loading = FALSE
-		return
-
-	// Ships dock in per-ship hangar berths (outpost_hangar.dm), so the
-	// reservation only needs to fit the interior itself. Берется ровно один
-	// reservation: прежний код брал два, и первый утекал навсегда, потому что
-	// поле перезаписывалось вторым.
-	// SOL-EDIT START
-	reservation = SSmapping.request_turf_block_reservation(
-		outpost_template.width,
-		outpost_template.height,
-		1,
-		requester = "trader outpost '[name]' concourse"
-	)
-	if(!reservation)
-		loading = FALSE
-		return
-
-	template_bottom_left = reservation.bottom_left_turfs[1]
-
 	var/load_success = FALSE
 	try
-		if(outpost_template.load(template_bottom_left))
-			load_success = TRUE
+		if(!outpost_template)
+			outpost_template = new template_type
+		if(!outpost_template.width || !outpost_template.height)
+			log_mapping("TRADER OUTPOST: Template '[outpost_template.name]' has no dimensions, cannot load.")
+		else
+			// Ships use separate hangar reservations; this block is only the concourse.
+			reservation = SSmapping.request_turf_block_reservation(outpost_template.width, outpost_template.height, 1, requester = "trader outpost '[name]' concourse")
+			if(reservation)
+				template_bottom_left = reservation.bottom_left_turfs[1]
+				if(outpost_template.load(template_bottom_left))
+					link_interior_machinery()
+					load_success = TRUE
 	catch(var/exception/e)
-		log_mapping("TRADER OUTPOST: Failed to load '[outpost_template.name]': [e]")
-		load_success = FALSE
-
-	// SOL-EDIT END
-
+		log_mapping("TRADER OUTPOST: Failed to load '[name]': [e]")
 	if(!load_success)
-		qdel(reservation)
-		reservation = null
+		QDEL_NULL(reservation)
 		template_bottom_left = null
-		loading = FALSE
-		return
-
-	link_interior_machinery()
-
-	loaded = TRUE
+	loaded = load_success
+	// Outside the try: a runtime there unwinds the whole load (outpost_network.dm)
+	if(loaded)
+		spawn_network_pad()
 	loading = FALSE
-	// Ghost orbit anchor, once there is a floor to drop it on (outpost_orbit.dm)
-	// SOL-EDIT START
-	setup_orbit_token()
-	// SOL-EDIT END
+	SEND_SIGNAL(src, COMSIG_VOIDCREW_SITE_LOAD_FINISHED, loaded)
+	return loaded
 
 /**
  * Finds the outpost machinery the template spawned and links it to this outpost.
@@ -225,12 +233,20 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	)
 	if(!top_right)
 		return
+	var/list/obj/machinery/door/airlock/outpost/checkpoint/checkpoint_doors = list()
+	var/list/obj/effect/landmark/outpost_checkpoint_chamber/checkpoint_chambers = list()
+	var/list/obj/machinery/outpost_checkpoint_sensor/checkpoint_sensors = list()
 	for(var/turf/interior_turf as anything in block(template_bottom_left, top_right))
 		// block() iterates y-major then x, same order the hangar-side alcove
 		// collects in, so the elevator can map alcove turf i to alcove turf i.
 		for(var/obj/effect/landmark/outpost_elevator_alcove/alcove_mark in interior_turf)
 			lobby_alcove_turfs += interior_turf
 			qdel(alcove_mark)
+		for(var/obj/effect/landmark/outpost_network_pad_spot/pad_mark in interior_turf)
+			network_pad_spot = interior_turf
+			qdel(pad_mark)
+		for(var/obj/effect/landmark/outpost_checkpoint_chamber/chamber_mark in interior_turf)
+			checkpoint_chambers += chamber_mark
 		for(var/mob/living/basic/outpost_trader/npc in interior_turf)
 			npc.outpost = src
 			npc.shop = get_shop(npc.shop_type)
@@ -238,6 +254,9 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 			traders += npc
 			if(isnull(npc.shop_type)) // the main shop's trader is the outpost's face
 				trader = npc
+		// The Rig Bay's stands find Wick's shop and hang their first mechs (rig_bay/)
+		for(var/obj/structure/rig_bay_stand/stand in interior_turf)
+			stand.link_outpost(src)
 		for(var/obj/machinery/machine in interior_turf)
 			if(istype(machine, /obj/machinery/porta_turret/outpost))
 				var/obj/machinery/porta_turret/outpost/turret = machine
@@ -246,6 +265,10 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 			else if(istype(machine, /obj/machinery/door/airlock/outpost))
 				var/obj/machinery/door/airlock/outpost/door = machine
 				door.outpost = src
+				if(istype(door, /obj/machinery/door/airlock/outpost/checkpoint))
+					checkpoint_doors += door
+			else if(istype(machine, /obj/machinery/outpost_checkpoint_sensor))
+				checkpoint_sensors += machine
 			else if(istype(machine, /obj/machinery/outpost_elevator))
 				var/obj/machinery/outpost_elevator/panel = machine
 				panel.outpost = src
@@ -260,6 +283,10 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 		for(var/obj/fixture in interior_turf)
 			if(ismachinery(fixture) || isstructure(fixture))
 				fixture.AddElement(/datum/element/outpost_property)
+	// Only parts collected from this concourse reservation form a checkpoint
+	// (outpost_checkpoint.dm); the guards linked above are matched to theirs.
+	build_checkpoints(checkpoint_doors, checkpoint_chambers, checkpoint_sensors)
+	start_armed_sweep()
 	// The traders' names/appearances depend on their shops, so setup runs
 	// post-link. In the roundstart pre-load path the mobs haven't initialized
 	// yet, dressing the appearance dummy that early is unsafe, so those
@@ -319,7 +346,7 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	if(acting.is_interdicted)
 		to_chat(user, span_warning("Cannot dock while interdicted!"))
 		return
-	if(concerned)
+	if(concerned || admin_operation || loading)
 		to_chat(user, span_notice("Too much traffic, try again later!"))
 		return
 	concerned = TRUE
@@ -399,6 +426,8 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	// Open storefront UIs are looking at a stale catalog now; refresh them
 	for(var/mob/living/basic/outpost_trader/npc as anything in traders)
 		npc.shop_ui?.update_static_data_for_all_viewers()
+	// World population (voidcrew/modules/ambient_npcs): the dock workers unload it
+	SEND_SIGNAL(src, COMSIG_TRADER_OUTPOST_CONVOY)
 
 // ===== EMBARGO / AGGRESSION =====
 
@@ -438,6 +467,9 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 /obj/structure/overmap/trader_outpost/register_aggression(mob/living/offender)
 	if(!istype(offender) || !offender.mind)
 		return
+	if(bounty_kingpin_excuses_aggression(src, offender)) return // BOUNTY P9 (kingpin): no property strikes for hunters in his shootout; PvP still counts
+	// World population (voidcrew/modules/ambient_npcs): bystanders near the fight duck and leave
+	SEND_SIGNAL(src, COMSIG_TRADER_OUTPOST_VIOLENCE, offender)
 	if(is_marked_aggressor(offender.mind))
 		return
 
@@ -457,8 +489,7 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 
 	// Not over the line yet: warn and give them a chance to stand down.
 	if(strikes < OUTPOST_AGGRESSION_STRIKES)
-		var/remaining = OUTPOST_AGGRESSION_STRIKES - strikes
-		to_chat(offender, span_userdanger("Outpost defense systems train on you in warning. [remaining] more infraction\s and they fire."))
+		to_chat(offender, span_userdanger("Outpost defense systems train on you in warning."))
 		if(trader)
 			trader.speak_line(TRADER_LINE_WARNING)
 		return
@@ -466,22 +497,23 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 	// Final strike: mark them and embargo their crew's ships.
 	aggressor_minds[offender.mind] = world.time + OUTPOST_AGGRESSION_MARK_DURATION
 
-	for(var/datum/team/voidcrew/team as anything in offender.mind.ship_teams)
+	var/datum/voidcrew_crew_record/crew = offender.mind.get_reputation_crew()
+	for(var/datum/team/voidcrew/team in crew?.teams)
 		if(team.ship)
 			embargo_ship(team.ship)
 
-	to_chat(offender, span_userdanger("Outpost defense systems lock onto you. Your trade privileges have been revoked for [OUTPOST_AGGRESSION_MARK_DURATION / (1 MINUTES)] minutes."))
+	to_chat(offender, span_userdanger("Outpost defense systems lock onto you."))
 	if(trader)
 		trader.speak_line(TRADER_LINE_AGGRESSION)
 
 /**
- * Places a ship under trade embargo for OUTPOST_EMBARGO_DURATION.
+ * Places a ship under trade embargo for `duration` (admins set their own, see overmap_management_bans.dm).
  */
-/obj/structure/overmap/trader_outpost/proc/embargo_ship(obj/structure/overmap/ship/ship)
+/obj/structure/overmap/trader_outpost/proc/embargo_ship(obj/structure/overmap/ship/ship, duration = OUTPOST_EMBARGO_DURATION)
 	if(!istype(ship))
 		return
-	embargoed_ships[ship] = world.time + OUTPOST_EMBARGO_DURATION
-	ship.ship_notify("[name] has placed your vessel under trade embargo for [OUTPOST_EMBARGO_DURATION / (1 MINUTES)] minutes.", "TRADE EMBARGO", SHIP_NOTIFY_WARNING, 'voidcrew/sound/notify2.ogg', 25)
+	embargoed_ships[ship] = world.time + duration
+	ship.ship_notify("[name] has placed your vessel under trade embargo.", "TRADE EMBARGO", SHIP_NOTIFY_WARNING, 'voidcrew/sound/notify2.ogg', 25)
 
 /**
  * Whether a ship is currently embargoed here. Expired entries are pruned lazily.
@@ -512,14 +544,22 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 
 /**
  * Whether this user is refused service: personally marked as an aggressor,
- * or crew of an embargoed ship.
+ * crew of an embargoed ship, or recently caught armed past the checkpoint
+ * (outpost_trespass.dm).
  */
 /obj/structure/overmap/trader_outpost/proc/is_user_barred(mob/user)
 	if(!user?.mind)
 		return FALSE
+	return is_aggression_barred(user) || is_trespass_barred(user.mind)
+
+/// Marked as an aggressor, or crew of an embargoed ship
+/obj/structure/overmap/trader_outpost/proc/is_aggression_barred(mob/user)
+	if(!user?.mind)
+		return FALSE
 	if(is_marked_aggressor(user.mind))
 		return TRUE
-	for(var/datum/team/voidcrew/team as anything in user.mind.ship_teams)
+	var/datum/voidcrew_crew_record/crew = user.mind.get_reputation_crew()
+	for(var/datum/team/voidcrew/team in crew?.teams)
 		if(team.ship && is_ship_embargoed(team.ship))
 			return TRUE
 	return FALSE
@@ -527,11 +567,12 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 /**
  * Whether the outpost has barred this mob from the sanctuary: marked aggressors
  * AND crew of embargoed ships, an embargo means shot on sight, not just refused
- * service. Per-mind, so it holds for a player in any body. The turrets layer
+ * service. Armed trespassers too, for their shorter hostile window only
+ * (outpost_trespass.dm). Per-mind, so it holds for a player in any body. The turrets layer
  * their own on-sight rules (xenos, hostile wildlife) on top in valid_target().
  */
 /obj/structure/overmap/trader_outpost/proc/is_turret_target(mob/living/target)
-	return istype(target) && is_user_barred(target)
+	return istype(target) && (is_aggression_barred(target) || is_armed_trespasser(target.mind))
 
 /**
  * Resolves which trader outpost protects a turf by checking its concourse and
@@ -549,15 +590,8 @@ GLOBAL_LIST_EMPTY(trader_outposts)
 			&& T.y >= bottom_left.y && T.y < bottom_left.y + outpost.outpost_template.height)
 			return outpost
 		for(var/datum/outpost_berth/berth as anything in outpost.berths)
-			var/turf/hangar_bottom_left = berth?.hangar_bottom_left
-			var/datum/turf_reservation/reservation = berth?.reservation
-			if(!hangar_bottom_left || !reservation || hangar_bottom_left.z != T.z)
-				continue
-			if(T.x < hangar_bottom_left.x || T.x >= hangar_bottom_left.x + reservation.width)
-				continue
-			if(T.y < hangar_bottom_left.y || T.y >= hangar_bottom_left.y + reservation.height)
-				continue
-			return outpost
+			if(berth?.contains_turf(T))
+				return outpost
 	return null
 
 // ===== ZONE VARIANTS =====

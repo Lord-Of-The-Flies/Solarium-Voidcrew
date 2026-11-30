@@ -5,7 +5,35 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.ci.check_ship_assets import HULLS, MODULES, PREVIEWS, check_assets, main
+from tools.ci.check_ship_assets import HULLS, MODULES, PREVIEWS, check_assets, main, module_source
+
+
+class OptionalShipSourcesTest(unittest.TestCase):
+    def test_fleet_selection_for_each_flag_combination(self):
+        source = '''#if !defined(ASTRAMILITARUM) || !defined(HORUSHERESY)
+core
+#endif
+#ifdef ASTRAMILITARUM
+#ifdef HORUSHERESY
+private
+#endif
+#endif
+'''
+        for flags in [set(), {'ASTRAMILITARUM'}, {'HORUSHERESY'}, {'ASTRAMILITARUM', 'HORUSHERESY'}]:
+            with self.subTest(flags=flags):
+                selected = module_source(source, flags)
+                self.assertEqual('private' in selected, len(flags) == 2)
+                self.assertEqual('core' in selected, len(flags) != 2)
+
+    def test_unknown_conditions_preserve_both_branches(self):
+        source = '#ifdef UNRELATED\na\n#else\nb\n#endif\n'
+        self.assertEqual(module_source(source).split(), ['a', 'b'])
+
+    def test_elif_cannot_reactivate_an_already_matched_chain(self):
+        source = '#ifdef ASTRAMILITARUM\na\n#elif defined(HORUSHERESY)\nb\n#else\nc\n#endif\n'
+        self.assertEqual(module_source(source, {'ASTRAMILITARUM', 'HORUSHERESY'}).split(), ['a'])
+        self.assertEqual(module_source(source, {'HORUSHERESY'}).split(), ['b'])
+        self.assertEqual(module_source(source).split(), ['c'])
 
 
 REGISTRATIONS = '''

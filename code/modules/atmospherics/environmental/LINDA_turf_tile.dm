@@ -57,14 +57,17 @@
 	#endif
 
 /turf/open/Initialize(mapload)
+	// VOIDCREW EDIT: Prepare planetary atmospheres and materialize private gas before every mutation (voidcrew/edits/planetary_shared_air.dm).
 	prepare_planet_atmosphere() // VOIDCREW: authored atmosphere precedes air creation.
 	if(!blocks_air)
 		// VOIDCREW EDIT: a planetary turf starts on the shared mix for its gas string and only
 		// takes a private mixture on its first write. See voidcrew/edits/planetary_shared_air.dm.
 		if(planetary_atmos)
+			// VOIDCREW EDIT START: Prepare planetary atmospheres and materialize private gas before every mutation (voidcrew/edits/planetary_shared_air.dm).
 			air = planetary_shared_air()
 		if(!air)
 			air = create_gas_mixture()
+			// VOIDCREW EDIT END
 		if(planetary_atmos)
 			if(!SSair.planetary[initial_gas_mix])
 				var/datum/gas_mixture/immutable/planetary/mix = new
@@ -99,6 +102,7 @@
 	if(!giver)
 		return FALSE
 	var/datum/gas_mixture/our_air = materialize_planet_air() // VOIDCREW EDIT: shared planetary mix
+	// VOIDCREW EDIT: Prepare planetary atmospheres and materialize private gas before every mutation (voidcrew/edits/planetary_shared_air.dm).
 	our_air.merge(giver)
 	update_visuals()
 	air_update_turf(FALSE, FALSE)
@@ -114,11 +118,13 @@
 /turf/open/proc/copy_air_with_tile(turf/open/target_turf)
 	if(istype(target_turf))
 		var/datum/gas_mixture/our_air = materialize_planet_air() // VOIDCREW EDIT: shared planetary mix
+		// VOIDCREW EDIT: Prepare planetary atmospheres and materialize private gas before every mutation (voidcrew/edits/planetary_shared_air.dm).
 		our_air.copy_from(target_turf.air)
 
 /turf/open/proc/copy_air(datum/gas_mixture/copy)
 	if(copy)
 		var/datum/gas_mixture/our_air = materialize_planet_air() // VOIDCREW EDIT: shared planetary mix
+		// VOIDCREW EDIT: Prepare planetary atmospheres and materialize private gas before every mutation (voidcrew/edits/planetary_shared_air.dm).
 		our_air.copy_from(copy)
 
 /turf/return_air()
@@ -132,6 +138,7 @@
 	// so a turf still on the shared planetary mix takes its private copy now. Readers that
 	// must not trigger that use return_air_readonly().
 	if(planetary_atmos)
+		// VOIDCREW EDIT: Prepare planetary atmospheres and materialize private gas before every mutation (voidcrew/edits/planetary_shared_air.dm).
 		return materialize_planet_air()
 	return air
 
@@ -336,9 +343,11 @@
 			// VOIDCREW EDIT: share() writes both mixes. Either turf may still be on the shared
 			// planetary mix; give it a private one first (no-op otherwise).
 			if(planetary_atmos)
+				// VOIDCREW EDIT START: Prepare planetary atmospheres and materialize private gas before every mutation (voidcrew/edits/planetary_shared_air.dm).
 				our_air = materialize_planet_air()
 			if(enemy_tile.planetary_atmos)
 				enemy_air = enemy_tile.materialize_planet_air()
+				// VOIDCREW EDIT END
 			var/difference = our_air.share(enemy_air, our_share_coeff, 1 / (LAZYLEN(enemy_tile.atmos_adjacent_turfs) + 1))
 			if(difference)
 				if(difference > 0)
@@ -370,12 +379,22 @@
 
 	// VOIDCREW EDIT: a 100% share into space writes us; leave the shared planetary mix first.
 	if(planetary_atmos && share_end)
+		// VOIDCREW EDIT: Prepare planetary atmospheres and materialize private gas before every mutation (voidcrew/edits/planetary_shared_air.dm).
 		our_air = materialize_planet_air()
 	for(var/turf/open/enemy_tile as anything in share_end)
 		var/datum/gas_mixture/enemy_mix = enemy_tile.air
 		archive()
 		// We share 100% of our mix in this step. Let's jive
 		var/difference = our_air.share(enemy_mix, 1, 1)
+		// VOIDCREW EDIT ADDITION START: a space neighbour that already ran this cycle was skipped
+		// above and formed no group with us. When nothing else did either (a turf opened or
+		// regrouped while SSair was paused mid-cycle: shuttle moves, turf wipes), the check below
+		// read a null group. Vent under a group of our own, as the planetary share above does.
+		if(!our_excited_group && our_air.last_share > MINIMUM_MOLES_DELTA_TO_MOVE)
+			var/datum/excited_group/vent_group = new
+			vent_group.add_turf(src)
+			our_excited_group = excited_group
+		// VOIDCREW EDIT ADDITION END
 		LAST_SHARE_CHECK
 		if(!difference)
 			continue
@@ -408,7 +427,7 @@
 
 /turf/open/proc/high_pressure_movements()
 	var/atom/movable/moving_atom
-	for(var/thing in src)
+	for(var/thing in expand_slime_extract_piles(contents)) // VOIDCREW EDIT: piles must not anchor their cores against decompression.
 		moving_atom = thing
 		if (!moving_atom.anchored && !moving_atom.pulledby && moving_atom.last_high_pressure_movement_air_cycle < SSair.times_fired)
 			moving_atom.experience_pressure_difference(pressure_difference, pressure_direction)
@@ -637,6 +656,7 @@ Then we space some of our heat, and think about if we should stop conducting.
 		var/turf/open/open_other = other
 		// VOIDCREW EDIT: temperature_share() writes both mixes; neither may stay on the shared planetary mix.
 		var/datum/gas_mixture/other_air = open_other.materialize_planet_air()
+		// VOIDCREW EDIT: Prepare planetary atmospheres and materialize private gas before every mutation (voidcrew/edits/planetary_shared_air.dm).
 		other_air.temperature_share(materialize_planet_air(), WINDOW_HEAT_TRANSFER_COEFFICIENT)
 	else //Open but neighbor is solid
 		temperature_share_open_to_solid(other)
@@ -676,6 +696,7 @@ Then we space some of our heat, and think about if we should stop conducting.
 	//Conduct with air on my tile if I have it
 	if(..((blocks_air ? temperature : air.temperature)) != FALSE && !blocks_air)
 		var/datum/gas_mixture/our_air = materialize_planet_air() // VOIDCREW EDIT: shared planetary mix
+		// VOIDCREW EDIT: Prepare planetary atmospheres and materialize private gas before every mutation (voidcrew/edits/planetary_shared_air.dm).
 		temperature = our_air.temperature_share(null, thermal_conductivity, temperature, heat_capacity)
 
 ///Should we attempt to superconduct?
@@ -713,6 +734,7 @@ Then we space some of our heat, and think about if we should stop conducting.
 
 /turf/open/proc/temperature_share_open_to_solid(turf/sharer)
 	var/datum/gas_mixture/our_air = materialize_planet_air() // VOIDCREW EDIT: shared planetary mix
+	// VOIDCREW EDIT: Prepare planetary atmospheres and materialize private gas before every mutation (voidcrew/edits/planetary_shared_air.dm).
 	sharer.temperature = our_air.temperature_share(null, sharer.thermal_conductivity, sharer.temperature, sharer.heat_capacity)
 
 /turf/proc/share_temperature_mutual_solid(turf/sharer, conduction_coefficient) //This is all just heat sharing, don't get freaked out
