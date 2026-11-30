@@ -97,6 +97,7 @@ GLOBAL_DATUM_INIT(lobby_terminal_state, /datum/ui_state/lobby_terminal, new)
 /datum/lobby_terminal/ui_static_data(mob/user)
 	var/list/data = list()
 	data["wiki"] = !!CONFIG_GET(string/wikiurl)
+	data["discord"] = !!CONFIG_GET(string/discordurl)
 	data["localhost_admin"] = !!(user.client?.is_localhost() && check_rights_for(user.client, R_SERVER))
 	data["port"] = null
 	data["bezel"] = lobby_terminal_bezel_spec()

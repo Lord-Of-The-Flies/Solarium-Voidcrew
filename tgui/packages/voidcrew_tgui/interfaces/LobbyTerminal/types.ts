@@ -53,6 +53,8 @@ export type ShellData = {
 
 export type ShellStatic = {
   wiki: BooleanLike;
+  /** Public invite is configured; never contains a webhook or token. */
+  discord?: BooleanLike;
   localhost_admin: BooleanLike;
   /** Port name for the header, or null (header reads "BERTH OFFICE"). */
   port: string | null;
@@ -400,6 +402,7 @@ export type LobbyActions = {
   character: Record<string, never>;
   settings: Record<string, never>;
   wiki: Record<string, never>;
+  discord: Record<string, never>;
   polls: Record<string, never>;
   manifest: Record<string, never>;
   changelog: Record<string, never>;

@@ -51,7 +51,7 @@ function Key(props: {
   );
 }
 
-type SmallId = 'wiki' | 'poll' | 'crew_manifest' | 'settings' | 'changelog';
+type SmallId = 'wiki' | 'poll' | 'crew_manifest' | 'settings' | 'changelog' | 'discord';
 
 function SmallButton(props: {
   id: SmallId;
@@ -70,18 +70,23 @@ function SmallButton(props: {
       ref={focus.ref}
       type="button"
       className={`lt-sbtn${disabled ? ' is-disabled' : ''}${focus.focused ? ' is-focus' : ''}`}
+      style={id === 'discord' ? { width: 'calc(var(--s) * 60px)' } : undefined}
       title={title}
       disabled={disabled}
       onClick={disabled ? undefined : onClick}
       onMouseEnter={focus.onMouseEnter}
     >
-      <img
-        className="lt-sbtn-icon"
-        src={resolveAsset(`lt_${id}${state}.png`)}
-        width={24}
-        height={24}
-        alt=""
-      />
+      {id === 'discord' ? (
+        <span className="lt-discord-label">DISCORD</span>
+      ) : (
+        <img
+          className="lt-sbtn-icon"
+          src={resolveAsset(`lt_${id}${state}.png`)}
+          width={24}
+          height={24}
+          alt=""
+        />
+      )}
       {mark ? (
         <img
           className="lt-sbtn-mark"
@@ -167,7 +172,17 @@ export function Bezel(props: {
           <div className="lt-grille-slot">
             <div className="lt-grille" />
           </div>
-          <div className="lt-tray">
+          <div
+            className="lt-tray"
+            style={data.discord ? { width: 'calc(var(--s) * 206px)' } : undefined}
+          >
+            {!!data.discord && (
+              <SmallButton
+                id="discord"
+                title="Discord Solarium"
+                onClick={() => act('discord')}
+              />
+            )}
             <SmallButton
               id="wiki"
               title="Wiki"
@@ -209,6 +224,11 @@ export function Bezel(props: {
  * no art) shows the text legend.
  */
 const LEGEND_CSS = `
+.lt-discord-label { position: absolute; inset: 0; display: block; box-sizing: border-box;
+  background: #36373a; color: #7effbf; border: calc(var(--s) * 1px) solid #7b8580;
+  font-family: 'VCR', monospace; font-size: calc(var(--s) * 10px);
+  line-height: calc(var(--s) * 22px); text-align: center; }
+.lt-sbtn.is-focus .lt-discord-label { background: #7effbf; color: #07130d; }
 .lt-key-legend { display: none; }
 .lt-key--start { width: calc(var(--s) * 52px); height: calc(var(--s) * 34px); position: relative;
   background: #9aa39f; box-shadow: inset 0 0 0 calc(var(--s) * 2px) #20202a; }
