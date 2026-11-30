@@ -81,10 +81,10 @@ ADMIN_VERB(unlock_ship_blueprint, R_ECONOMY, "Unlock Ship Blueprint", "Unlock a 
 		return
 
 	// TODO: Call ShipEconomyDB.unlock_ship() when Worker 2 implements it
-	to_chat(user, span_notice("Would unlock '[ship_id]' for [target.ckey] (ShipEconomyDB not yet implemented)"), confidential = TRUE)
+	to_chat(user, span_notice("Would unlock '[html_encode(ship_id)]' for [target.ckey] (ShipEconomyDB not yet implemented)"), confidential = TRUE)
 
-	log_admin("[key_name(user)] unlocked ship blueprint '[ship_id]' for [key_name(target)]")
-	message_admins("[key_name_admin(user)] unlocked ship blueprint '[ship_id]' for [ADMIN_LOOKUPFLW(target)]")
+	log_admin("[key_name(user)] unlocked ship blueprint '[html_encode(ship_id)]' for [key_name(target)]")
+	message_admins("[key_name_admin(user)] unlocked ship blueprint '[html_encode(ship_id)]' for [ADMIN_LOOKUPFLW(target)]")
 	BLACKBOX_LOG_ADMIN_VERB("Unlock Ship Blueprint")
 
 /**

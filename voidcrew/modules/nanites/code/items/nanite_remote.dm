@@ -133,6 +133,7 @@
 				relay_code = new_code
 			. = TRUE
 		if("update_name")
+			// xss-safe: only sent as JSON to NaniteRemote Input.value and React text children, never HTML.
 			current_program_name = params["name"]
 			. = TRUE
 		if("save")
