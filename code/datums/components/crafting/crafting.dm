@@ -120,7 +120,7 @@
 	if(!isturf(a.loc))
 		return
 
-	for(var/atom/movable/AM in range(radius_range, a))
+	for(var/atom/movable/AM in expand_slime_extract_piles(range(radius_range, a))) // VOIDCREW EDIT: floor piles remain crafting ingredients.
 		if((AM.flags_1 & HOLOGRAM_1) || (blacklist && (AM.type in blacklist)))
 			continue
 		if(isitem(AM))
@@ -419,10 +419,7 @@
 		return FALSE
 	if (recipe.category == CAT_CULT && !IS_CULTIST(user)) // Skip blood cult recipes if not cultist
 		return FALSE
-	//VOID EDIT - blueprint schematics: only visible while carrying the physical blueprint or holding a round-long neural imprint (voidcrew/modules/weapons_bench/blueprint.dm)
-	if(istype(recipe, /datum/crafting_recipe/blueprint) && !is_blueprint_recipe_available(recipe, user))
-		return FALSE
-	//VOID EDIT END
+	// VOIDCREW EDIT: obsolete blueprint-recipe visibility gate removed with the upstream weapons bench update.
 	return TRUE
 
 /datum/component/personal_crafting/proc/component_ui_interact(atom/movable/screen/craft/image, location, control, params, user)
@@ -710,7 +707,7 @@
 /datum/component/personal_crafting/machine/get_environment(atom/crafter, list/blacklist = null, radius_range = 1)
 	. = list()
 	var/turf/crafter_loc = get_turf(crafter)
-	for(var/atom/movable/content as anything in crafter_loc.contents)
+	for(var/atom/movable/content as anything in expand_slime_extract_piles(crafter_loc.contents)) // VOIDCREW EDIT: automated crafting can use piled extracts.
 		if((content.flags_1 & HOLOGRAM_1) || (blacklist && (content.type in blacklist)))
 			continue
 		if(isitem(content))

@@ -29,20 +29,14 @@
 		return site && site == other
 	return is_valid_z_level(first_turf, second_turf)
 
-/datum/outpost_berth/proc/contains_service_turf(turf/location)
-	if(!reservation || !location)
-		return FALSE
-	var/turf/origin = reservation.bottom_left_turfs[1]
-	return origin && location.z == origin.z && location.x >= origin.x && location.y >= origin.y \
-		&& location.x < origin.x + reservation.width && location.y < origin.y + reservation.height
-
 /obj/structure/overmap/dynamic/player_outpost/proc/contains_service_turf(turf/location)
 	if(is_turf_buildable(location))
 		return TRUE
-	if(freight_berth?.contains_service_turf(location))
-		return TRUE
+	for(var/datum/outpost_berth/ship_bay/bay as anything in bay_berths)
+		if(bay?.contains_turf(location))
+			return TRUE
 	for(var/datum/outpost_berth/berth as anything in berths)
-		if(berth?.contains_service_turf(location))
+		if(berth?.contains_turf(location))
 			return TRUE
 	return FALSE
 
@@ -52,16 +46,18 @@
 	var/list/datum/mind/treasurers = list()
 	var/datum/bank_account/outpost/treasury
 	var/datum/voidcrew_cargo_shuttle/outpost/freight
-	var/datum/outpost_berth/freight_berth
 	var/list/datum/supply_order/cargo_cart = list()
 	/// Set only by the founding flow, never by rebuilding a terminal.
 	var/home_bundle_installed = FALSE
 
 /obj/structure/overmap/dynamic/player_outpost/proc/can_manage(mob/user)
-	return founder_ckey && (is_owner(user) || (user?.mind && (user.mind in stewards)))
+	return founder_ckey && (is_owner(user) || (user?.mind && user.mind in stewards))
 
 /obj/structure/overmap/dynamic/player_outpost/proc/can_spend(mob/user)
-	return founder_ckey && (is_owner(user) || (user?.mind && (user.mind in treasurers)))
+	return founder_ckey && (is_owner(user) || (user?.mind && user.mind in treasurers))
+
+/obj/structure/overmap/dynamic/player_outpost/proc/is_current_treasury_user(mob/living/user)
+	return istype(user) && user.mind?.current == user && can_spend(user) && (!is_owner(user) || is_current_management_user(user))
 
 /obj/structure/overmap/dynamic/player_outpost/proc/ensure_home_services()
 	if(!treasury)
@@ -111,7 +107,6 @@
 	var/datum/weakref/cart_outpost_ref
 
 /obj/machinery/computer/voidcrew_cargo/proc/cargo_account()
-	RETURN_TYPE(/datum/bank_account)
 	var/obj/structure/overmap/dynamic/player_outpost/site = get_outpost_from_atom(src)
 	if(cart_outpost_ref && (!cart_outpost_ref.resolve() || cart_outpost_ref.resolve() != site))
 		checkout_list = list()
@@ -130,6 +125,12 @@
 
 /obj/structure/overmap/dynamic/player_outpost/on_ship_undock_complete(obj/structure/overmap/ship/ship)
 	approved_ships -= ship
+	release_dock_fee_state(ship)
+	for(var/datum/outpost_berth/ship_bay/bay as anything in bay_berths)
+		if(bay?.ship == ship)
+			bay.console?.disconnect_materials()
+			bay.release()
+			break
 	return ..()
 
 /datum/component/remote_materials/can_use_resource(check_hold = TRUE, alist/user_data)

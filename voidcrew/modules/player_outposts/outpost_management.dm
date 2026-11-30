@@ -15,7 +15,7 @@
 
 /obj/machinery/computer/player_outpost_management
 	name = "outpost management console"
-	desc = "Colonial registry terminal for the outpost's owner: naming, docking control, broadcasts and builder authorization."
+	desc = "The outpost's Colonial Registry terminal."
 	icon_screen = "id"
 	icon_keyboard = "id_key"
 	circuit = /obj/item/circuitboard/computer/player_outpost_management
@@ -27,7 +27,7 @@
 
 // Machinery always late-initializes; consoles the shell spawned get linked by
 // link_interior_machinery, hand-rebuilt ones relink to their z-level's outpost here
-/obj/machinery/computer/player_outpost_management/post_machine_initialize()
+/obj/machinery/computer/player_outpost_management/LateInitialize()
 	. = ..()
 	outpost = get_outpost_from_atom(src)
 	if(outpost && !outpost.management_console)
@@ -48,8 +48,6 @@
 		SStgui.update_uis(panel)
 
 /obj/machinery/computer/player_outpost_management/ui_interact(mob/user, datum/tgui/ui)
-	// VOIDCREW EDIT - this console owns its TGUI state instead of using the stock computer one.
-	SHOULD_CALL_PARENT(FALSE)
 	outpost = get_outpost_from_atom(src)
 	if(!outpost)
 		balloon_alert(user, "no outpost link")

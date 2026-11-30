@@ -211,7 +211,7 @@
 					. += "[t_He] seem[p_s()] winded."
 				if (getToxLoss() >= 10)
 					. += "[t_He] seem[p_s()] sickly."
-				if(mob_mood.sanity <= SANITY_DISTURBED)
+				if(mob_mood && mob_mood.sanity <= SANITY_DISTURBED) // VOIDCREW EDIT CHANGE: human NPCs have no mood datum (voidcrew/modules/human_npcs)
 					. += "[t_He] seem[p_s()] distressed."
 					living_user.add_mood_event("empath", /datum/mood_event/sad_empath, src)
 				if(is_blind())
@@ -292,6 +292,8 @@
 		ADD_NEWLINE_IF_NECESSARY(.)
 		. += "<b>Quirks:</b> [get_quirk_string(FALSE, CAT_QUIRK_ALL)]"
 
+// SOLARIUM EDIT START: ERP integration is optional; preserve standalone builds.
+#if defined(ASTRAMILITARUM) && defined(HORUSHERESY)
 	// ERP port: flavor text preview + link to the examine TGUI
 	var/flavor_text_link = get_flavor_text()
 	if(flavor_text_link)
@@ -317,6 +319,8 @@
 			var/rr_pref = client.prefs.read_preference(/datum/preference/toggle/be_round_removed)
 			. += span_notice("Round Removal: <b>[rr_pref ? "Yes" : "No"]</b>")
 
+#endif
+// SOLARIUM EDIT END
 	SEND_SIGNAL(src, COMSIG_ATOM_EXAMINE, user, .)
 	if(length(.))
 		.[1] = "<span class='info'>" + .[1]

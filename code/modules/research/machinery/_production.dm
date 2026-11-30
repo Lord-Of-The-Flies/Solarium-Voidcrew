@@ -216,6 +216,7 @@
  *
  * * path - the design path to check for
  */
+// VOIDCREW EDIT START - PR #123: ship systems and overmap integration.
 /obj/machinery/rnd/production/proc/build_efficiency(path)
 	PRIVATE_PROC(TRUE)
 	SHOULD_BE_PURE(TRUE)
@@ -223,11 +224,15 @@
 	// Stack outputs retain their per-unit materials instead of receiving the
 	// nonstack salvage adjustment in do_make_item(). Discounting them creates
 	// material when cable, ducts or rods are fed back into a material container.
-	if(ispath(path, /obj/item/stack))
+	if(ispath(path, /obj/item/stack)) // VOIDCREW EDIT: research preserves stack material costs to prevent recycling gain.
+		return 1
+	// VOIDCREW EDIT ADDITION: plasma_weapons - a printed plasma cartridge always takes its three sheets, so a full one always holds the same plasma.
+	else if(ispath(path, /obj/item/plasma_cartridge))
 		return 1
 	else
 		return efficiency_coeff
 
+// VOIDCREW EDIT END
 /obj/machinery/rnd/production/ui_assets(mob/user)
 	return list(
 		get_asset_datum(/datum/asset/spritesheet_batched/sheetmaterials),

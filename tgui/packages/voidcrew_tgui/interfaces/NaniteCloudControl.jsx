@@ -290,6 +290,7 @@ export const NaniteProgrammerContent = (props, context) => {
     name,
     desc,
     use_rate,
+    load,
     can_trigger,
     trigger_cost,
     trigger_cooldown,
@@ -312,6 +313,7 @@ export const NaniteProgrammerContent = (props, context) => {
           <Flex.Item size={0.7}>
             <LabeledList>
               <LabeledList.Item label="Use Rate">{use_rate}</LabeledList.Item>
+              <LabeledList.Item label="Neural Load">{load}</LabeledList.Item>
               {!!can_trigger && (
                 <>
                   <LabeledList.Item label="Trigger Cost">
@@ -339,7 +341,7 @@ export const NaniteProgrammerContent = (props, context) => {
             onClick={() => act('toggle_active')}
           />
         }>
-        <Flex>
+        <Flex wrap="wrap">
           <Flex.Item>
             <NaniteCodes program={data} />
           </Flex.Item>
@@ -370,6 +372,7 @@ export const NaniteInfoBox = (props, context) => {
     desc,
     activated,
     use_rate,
+    load,
     can_trigger,
     trigger_cost,
     trigger_cooldown,
@@ -399,6 +402,7 @@ export const NaniteInfoBox = (props, context) => {
         <Flex.Item size={0.5}>
           <LabeledList>
             <LabeledList.Item label="Use Rate">{use_rate}</LabeledList.Item>
+            <LabeledList.Item label="Neural Load">{load}</LabeledList.Item>
             {!!can_trigger && (
               <>
                 <LabeledList.Item label="Trigger Cost">
@@ -457,14 +461,15 @@ export const NaniteCloudBackupList = (props, context) => {
 
 export const NaniteCloudBackupDetails = (props, context) => {
   const { act, data } = useBackend(context);
-  const { current_view, can_rule, has_program, cloud_backup } = data;
+  const { current_view, can_rule, has_program, cloud_backup, cloud_load } =
+    data;
   if (!cloud_backup) {
     return <NoticeBox>ERROR: Backup not found</NoticeBox>;
   }
   const cloud_programs = data.cloud_programs || [];
   return (
     <Section
-      title={'Backup #' + current_view}
+      title={'Backup #' + current_view + ' - Load ' + (cloud_load || 0)}
       level={2}
       buttons={
         !!has_program && (
@@ -476,22 +481,44 @@ export const NaniteCloudBackupDetails = (props, context) => {
           />
         )
       }>
-      {cloud_programs.map((program) => {
+      {cloud_programs.map((program, index) => {
         const rules = program.rules || [];
         return (
           <Collapsible
             key={program.name}
             title={program.name}
             buttons={
-              <Button
-                icon="minus-circle"
-                color="bad"
-                onClick={() =>
-                  act('remove_program', {
-                    program_id: program.id,
-                  })
-                }
-              />
+              <>
+                <Button
+                  icon="arrow-up"
+                  disabled={index === 0}
+                  onClick={() =>
+                    act('move_program', {
+                      program_id: program.id,
+                      offset: -1,
+                    })
+                  }
+                />
+                <Button
+                  icon="arrow-down"
+                  disabled={index === cloud_programs.length - 1}
+                  onClick={() =>
+                    act('move_program', {
+                      program_id: program.id,
+                      offset: 1,
+                    })
+                  }
+                />
+                <Button
+                  icon="minus-circle"
+                  color="bad"
+                  onClick={() =>
+                    act('remove_program', {
+                      program_id: program.id,
+                    })
+                  }
+                />
+              </>
             }>
             <Section>
               <NaniteInfoBox program={program} />
@@ -572,12 +599,12 @@ export const NaniteProgramHub = (props, context) => {
         <>
           <Button
             icon={detail_view ? 'info' : 'list'}
-            content={detail_view ? 'Detailed' : 'Compact'}
+            tooltip={detail_view ? 'Detailed' : 'Compact'}
             onClick={() => act('toggle_details')}
           />
           <Button
             icon="sync"
-            content="Sync Research"
+            tooltip="Sync research"
             onClick={() => act('refresh')}
           />
         </>
@@ -590,7 +617,7 @@ export const NaniteProgramHub = (props, context) => {
         </NoticeBox>
       ) : programs !== null ? (
         <Flex>
-          <Flex.Item minWidth="110px">
+          <Flex.Item basis="88px" shrink={0} mr={2}>
             <Tabs vertical>
               {map(programs, (cat_contents, category) => {
                 // Categories arrive as RND paths ("/Nanites/Utility Nanites");
@@ -611,49 +638,39 @@ export const NaniteProgramHub = (props, context) => {
               })}
             </Tabs>
           </Flex.Item>
-          <Flex.Item grow={1} basis={0}>
-            {detail_view ? (
-              programsInCategory.map((program) => (
-                <Section
-                  key={program.id}
-                  title={program.name}
-                  level={2}
-                  buttons={
+          <Flex.Item
+            grow={1}
+            basis={0}
+            pl={1.5}
+            style={{ borderLeft: '1px solid rgba(255, 255, 255, 0.1)' }}
+          >
+            {programsInCategory.map((program) => (
+              <Box
+                key={program.id}
+                mb={1}
+                pb={1}
+                style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}
+              >
+                <Flex align="center">
+                  <Flex.Item grow={1} basis={0} bold>
+                    {program.name}
+                  </Flex.Item>
+                  <Flex.Item shrink={0} ml={1}>
                     <Button
                       icon="download"
-                      content="Download"
+                      tooltip="Download"
                       onClick={() =>
                         act('download', {
                           program_id: program.id,
                         })
                       }
                     />
-                  }
-                >
-                  {program.desc}
-                </Section>
-              ))
-            ) : (
-              <LabeledList>
-                {programsInCategory.map((program) => (
-                  <LabeledList.Item
-                    key={program.id}
-                    label={program.name}
-                    buttons={
-                      <Button
-                        icon="download"
-                        content="Download"
-                        onClick={() =>
-                          act('download', {
-                            program_id: program.id,
-                          })
-                        }
-                      />
-                    }
-                  />
-                ))}
-              </LabeledList>
-            )}
+                  </Flex.Item>
+                </Flex>
+                <Box color="label">Neural load {program.load}</Box>
+                {!!detail_view && <Box mt={0.5}>{program.desc}</Box>}
+              </Box>
+            ))}
           </Flex.Item>
         </Flex>
       ) : (
@@ -665,7 +682,7 @@ export const NaniteProgramHub = (props, context) => {
 
 export const NaniteCloudControl = (props, context) => {
   const { act, data } = useBackend(context);
-  const { has_disk, current_view, new_backup_id, ship_name } = data;
+  const { has_disk, current_view, new_backup_id } = data;
   return (
     <Window width={1295} height={700} resizable>
       <Window.Content>
@@ -729,7 +746,6 @@ export const NaniteCloudControl = (props, context) => {
                       />
                     ) : (
                       <>
-                        {'New Backup: '}
                         <NumberInput
                           value={new_backup_id}
                           minValue={1}
@@ -745,17 +761,12 @@ export const NaniteCloudControl = (props, context) => {
                         />
                         <Button
                           icon="plus"
+                          tooltip="New backup"
                           onClick={() => act('create_backup')}
                         />
                       </>
                     )
                   }>
-                  <NoticeBox info>
-                    Cloud networks are local to {ship_name || 'this ship'}.
-                    Nanites join a backup by having their cloud ID set in a
-                    nanite chamber aboard this ship. Matching ID numbers on
-                    other ships are separate, unrelated clouds.
-                  </NoticeBox>
                   {!data.current_view ? (
                     <NaniteCloudBackupList />
                   ) : (

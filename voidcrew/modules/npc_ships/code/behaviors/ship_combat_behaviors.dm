@@ -359,11 +359,11 @@
  * Hailing behavior - pirate is demanding tribute, waiting for player response.
  * During this phase:
  * - Pirate follows target but doesn't attack
- * - Player can answer via holopad → NEGOTIATING
+ * - Player can answer via holopad â†’ NEGOTIATING
  * - Player can escape (moving is OK during hailing)
- * - Player locks weapons → immediate COMBAT
- * - Player fires on pirate → immediate COMBAT
- * - 20 seconds pass without answer → escalation
+ * - Player locks weapons â†’ immediate COMBAT
+ * - Player fires on pirate â†’ immediate COMBAT
+ * - 20 seconds pass without answer â†’ escalation
  *
  * What "escalation" means depends on the hail: red opens fire, a broke target
  * gets boarded, and a yellow-band shakedown gets its accounts drained by the
@@ -692,16 +692,7 @@
 	if(target_has_shields)
 		return AI_BEHAVIOR_DELAY
 
-	// Check if we've hit the max boarder cap (10 mobs max during ship combat)
-	var/current_boarders = count_hostile_mobs_on_ship(target)
-	if(current_boarders >= NPC_SHIP_COMBAT_MAX_BOARDERS)
-		return AI_BEHAVIOR_DELAY
-
-	// Calculate number of pods to launch (don't exceed the cap)
 	var/pod_count = rand(ship.boarding_pods_min, ship.boarding_pods_max)
-	pod_count = min(pod_count, NPC_SHIP_COMBAT_MAX_BOARDERS - current_boarders)
-	if(pod_count <= 0)
-		return AI_BEHAVIOR_DELAY
 
 	// Fire the boarding pods!
 	if(combat.fire_boarding_pods(target, pod_count))
@@ -713,18 +704,20 @@
 	return AI_BEHAVIOR_DELAY
 
 /**
- * Count hostile mobs (pirate troopers) currently on a target ship.
- * Used to enforce the max boarder cap during ship combat.
+ * Count the boarders on a target ship still in the fight: the raid's members aboard it (pirate_crew.dm),
+ * human or basic, whatever their faction. Used to enforce the max boarder cap during ship combat.
  */
 /datum/ai_behavior/npc_ship/fire_boarding_pods/proc/count_hostile_mobs_on_ship(obj/structure/overmap/ship/target)
-	if(!target?.shuttle?.shuttle_areas)
+	var/list/shuttle_areas = target?.shuttle?.shuttle_areas
+	var/datum/pirate_crew/raid = pirate_crew_of(target, TRUE)
+	if(!length(shuttle_areas) || !raid)
 		return 0
-
 	var/count = 0
-	for(var/area/shuttle_area as anything in target.shuttle.shuttle_areas)
-		for(var/mob/living/basic/trooper/pirate/boarder in shuttle_area)
-			if(boarder.stat != DEAD)
-				count++
+	for(var/mob/living/boarder as anything in raid.members)
+		if(human_npc_out_of_fight(boarder))
+			continue
+		if(shuttle_areas[get_area(boarder)])
+			count++
 	return count
 
 // ========== USE INTERDICTOR ==========
@@ -1022,8 +1015,16 @@
 	if(!ship || !combat)
 		return AI_BEHAVIOR_DELAY
 
-	// If we have no weapons and ship type retreats without weapons, enter retreat mode
-	if(!combat.has_any_weapons() && ship.retreat_without_weapons)
+	// If our guns are physically gone and this ship type retreats without weapons, flee.
+	//
+	// has_intact_weapons(), NOT has_any_weapons(): the latter is a can-fire-this-instant
+	// test (turret cooldown, power, launcher reload, zone weapons_allowed), so a fully
+	// armed pirate reads as disarmed in the gap between shots and screams "all weapons
+	// systems offline" mid-fight. Round 59 has the siege warship going
+	// idle -> engaging -> retreating in half a second at 20:58:33, and dropping out of a
+	// live fight 52 seconds in at 20:51:54. scan_threats() and resolve_disarmed() were
+	// already fixed to use the intact test; this was the last caller reading the wrong one.
+	if(!combat.has_intact_weapons() && ship.retreat_without_weapons)
 		controller.blackboard[BB_NPC_RETREAT_REASON] = "no_weapons"
 		// set_combat_state stores BB_NPC_LAST_TARGET automatically when entering retreat
 		controller.set_combat_state(NPC_COMBAT_RETREATING)
@@ -1081,7 +1082,7 @@
 	// Check 3: Target has moved within same zone (trying to escape but still in range)
 	var/list/initial_pos = controller.blackboard[BB_NPC_BOARDING_TARGET_POS]
 	if(initial_pos && length(initial_pos) >= 2)
-		if(target.x != initial_pos[1] || target.y != initial_pos[2])
+		if(target.x != initial_pos["x"] || target.y != initial_pos["y"])
 			ship.ship_notify("Target is trying to escape! Weapons free!", "COMBAT", SHIP_NOTIFY_WARNING, 'voidcrew/sound/alert2.ogg', 25)
 			target.ship_notify("[ship.name]: \"Running won't save you! All guns, fire!\"", "COMMS", SHIP_NOTIFY_DANGER, 'voidcrew/sound/alert3.ogg', 25)
 			controller.escalate_boarding_to_combat("movement")

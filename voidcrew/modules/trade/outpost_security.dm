@@ -27,9 +27,9 @@
 		return FALSE
 	return istype(get_area(location), /area/voidcrew/trader_outpost) || !isnull(get_trader_outpost_for_turf(location))
 
-/// Engine hazards transported into a market must stop before processing damage.
+/// Engine hazards transported into a market, or into a player outpost's service room, must stop before processing damage.
 /proc/neutralize_trader_outpost_hazard(atom/movable/hazard)
-	if(!is_trader_outpost_protected(hazard))
+	if(!is_trader_outpost_protected(hazard) && !is_outpost_service_tile(hazard))
 		return FALSE
 	log_game("OUTPOST PROTECTION: Neutralized [hazard] ([hazard.type]) at [AREACOORD(hazard)].")
 	qdel(hazard)
@@ -71,6 +71,7 @@ GLOBAL_DATUM_INIT(outpost_pvp_enforcement, /datum/outpost_pvp_enforcement, new)
 	RegisterSignal(living_mob, COMSIG_ATOM_PREHITBY, PROC_REF(on_outpost_pvp_thrown_item))
 	RegisterSignal(living_mob, COMSIG_ATOM_HULK_ATTACK, PROC_REF(on_outpost_pvp_hulk_attack))
 	RegisterSignal(living_mob, COMSIG_ATOM_ATTACK_MECH, PROC_REF(on_outpost_pvp_mech_attack))
+	RegisterSignal(living_mob, COMSIG_MOB_FIRED_GUN, PROC_REF(on_outpost_gun_fired))
 
 /**
  * Checks personal self-defense before applying strikes and embargoes. Both
@@ -78,8 +79,6 @@ GLOBAL_DATUM_INIT(outpost_pvp_enforcement, /datum/outpost_pvp_enforcement, new)
  * them retain their existing behavior.
  */
 /datum/outpost_pvp_enforcement/proc/register_pvp_aggression(mob/living/victim, mob/living/offender)
-	// VOIDCREW EDIT - outpost aggression responses can announce through blocking say().
-	ALLOWED_TO_SLEEP(TRUE)
 	if(!victim.mind || !offender?.mind || victim == offender)
 		return
 	var/obj/structure/overmap/trader_outpost/guarding_outpost = get_trader_outpost_for_turf(get_turf(victim))
@@ -121,6 +120,29 @@ GLOBAL_DATUM_INIT(outpost_pvp_enforcement, /datum/outpost_pvp_enforcement, new)
 /datum/outpost_pvp_enforcement/proc/on_outpost_pvp_mech_attack(mob/living/victim, obj/vehicle/sealed/mecha/mecha_attacker, mob/living/pilot)
 	SIGNAL_HANDLER
 	register_pvp_aggression(victim, pilot)
+
+// Touch spells land through the hand item's own interaction signal, which none
+// of the victim-side signals above see. Shock Touch is an attack on any living
+// target; Mending Touch only when it smites instead of healing.
+/datum/action/cooldown/spell/touch/shock/cast_on_hand_hit(obj/item/melee/touch_attack/hand, atom/victim, mob/living/carbon/caster)
+	. = ..()
+	if(. && isliving(victim))
+		GLOB.outpost_pvp_enforcement.register_pvp_aggression(victim, caster)
+
+/datum/action/cooldown/spell/touch/lay_on_hands/by_gods_light_i_smite_you(mob/living/carbon/smiter, mob/living/motherfucker_to_hurt, smite_multiplier)
+	. = ..()
+	GLOB.outpost_pvp_enforcement.register_pvp_aggression(motherfucker_to_hurt, smiter)
+
+/// Firing a gun past a trader outpost's checkpoint without a permit marks the shooter as an armed trespasser (outpost_trespass.dm)
+/datum/outpost_pvp_enforcement/proc/on_outpost_gun_fired(mob/living/shooter, obj/item/gun/gun, atom/target)
+	SIGNAL_HANDLER
+	if(!outpost_checkpoint_weapon(gun))
+		return
+	var/turf/where = get_turf(shooter)
+	var/obj/structure/overmap/trader_outpost/outpost = get_trader_outpost_for_turf(where)
+	if(!outpost?.is_secured_turf(where) || !shooter.mind || outpost.has_weapons_permit(shooter, OUTPOST_WEAPONS_PERMIT_GRACE))
+		return
+	outpost.flag_trespasser(shooter)
 
 /obj/machinery/porta_turret/outpost
 	name = "outpost defense turret"
@@ -201,7 +223,9 @@ GLOBAL_DATUM_INIT(outpost_pvp_enforcement, /datum/outpost_pvp_enforcement, new)
 		return TRUE
 	if(creature.client || creature.mind) // Player-driven, so the strike ladder decides, not the wildlife rule.
 		return FALSE
-	if(in_faction(creature)) // Traders, loiterers, bots and the other turrets.
+	if(in_faction(creature)) // Traders, ambient outpost NPCs, bots and the other turrets.
+		return FALSE
+	if(HAS_TRAIT(creature, TRAIT_OUTPOST_RESIDENT)) // Whatever the outpost was built with.
 		return FALSE
 	return is_hostile_creature(creature)
 
@@ -380,6 +404,15 @@ GLOBAL_DATUM_INIT(outpost_pvp_enforcement, /datum/outpost_pvp_enforcement, new)
 	var/obj/property = target
 	property.resistance_flags |= INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 	property.AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
+	// The RPD's unwrench upgrade and the construction console's Remove Pipe call wrench_act()
+	// directly, skipping the tool signal below; both still ask can_unwrench()
+	if(istype(target, /obj/machinery/atmospherics))
+		var/obj/machinery/atmospherics/atmos_part = target
+		atmos_part.can_unwrench = FALSE
+	// A seat dragged onto someone folds into a carried chair (chair.dm)
+	if(istype(target, /obj/structure/chair))
+		var/obj/structure/chair/seat = target
+		seat.item_chair = null
 
 	RegisterSignals(target, list(
 		COMSIG_ATOM_TOOL_ACT(TOOL_CROWBAR),
@@ -411,6 +444,12 @@ GLOBAL_DATUM_INIT(outpost_pvp_enforcement, /datum/outpost_pvp_enforcement, new)
 	RegisterSignal(target, COMSIG_ATOM_HULK_ATTACK, PROC_REF(on_hulk_attack))
 	RegisterSignal(target, COMSIG_ATOM_ATTACK_MECH, PROC_REF(on_mech_attack))
 
+/// A desk bell dragged onto someone turns into a held bell (desk_bell.dm). Outpost property stays put.
+/obj/structure/desk_bell/mouse_drop_dragged(atom/over_object, mob/user)
+	if(HAS_TRAIT(src, TRAIT_OUTPOST_PROPERTY))
+		return FALSE
+	return ..()
+
 /datum/element/outpost_property/Detach(datum/source, ...)
 	UnregisterSignal(source, list(
 		COMSIG_ATOM_TOOL_ACT(TOOL_CROWBAR),
@@ -436,15 +475,22 @@ GLOBAL_DATUM_INIT(outpost_pvp_enforcement, /datum/outpost_pvp_enforcement, new)
 
 /datum/element/outpost_property/proc/block_tool(obj/source, mob/living/user, obj/item/tool)
 	SIGNAL_HANDLER
+	// A checkpoint's inner door can be forced (outpost_checkpoint.dm)
+	if(tool?.tool_behaviour == TOOL_CROWBAR && source.outpost_forceable())
+		return NONE
 	source.balloon_alert(user, "outpost property!")
 	return ITEM_INTERACT_BLOCKING
 
 /**
  * A bluespace RPED skips the panel_open check in exchange_parts(), so blocking the
- * screwdriver doesn't keep the parts inside on its own.
+ * screwdriver doesn't keep the parts inside on its own. An RPD (pipe dispenser) clicked on
+ * a pipe or atmos machine unwrenches, repaints or reprograms it without any tool signal.
  */
 /datum/element/outpost_property/proc/block_part_replacer(obj/source, mob/living/user, obj/item/tool)
 	SIGNAL_HANDLER
+	if(istype(tool, /obj/item/pipe_dispenser))
+		source.balloon_alert(user, "outpost property!")
+		return ITEM_INTERACT_BLOCKING
 	if(!istype(tool, /obj/item/storage/part_replacer))
 		return NONE
 	source.balloon_alert(user, "casing is sealed!")
@@ -452,8 +498,10 @@ GLOBAL_DATUM_INIT(outpost_pvp_enforcement, /datum/outpost_pvp_enforcement, new)
 
 /// Shoves, bare hands and stamina hits aren't vandalism; only a real damaging hit is
 /datum/element/outpost_property/proc/register_hit(obj/source, atom/attacker)
-	// VOIDCREW EDIT - outpost aggression responses can announce through blocking say().
-	ALLOWED_TO_SLEEP(TRUE)
+	register_outpost_property_hit(source, attacker)
+
+/// A damaging hit on outpost property (or a Rig Bay mech) counts as aggression at the outpost it stands in.
+/proc/register_outpost_property_hit(atom/source, atom/attacker)
 	if(!isliving(attacker))
 		return
 	var/obj/structure/overmap/trader_outpost/outpost = get_trader_outpost_for_turf(get_turf(source))

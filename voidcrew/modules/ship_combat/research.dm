@@ -65,11 +65,10 @@
 /datum/techweb_node/ship_combat_shields
 	id = TECHWEB_NODE_SHIP_COMBAT_SHIELDS
 	display_name = "Системы шаттловых щитов"
-	description = "Технология отражающих щитов, защищающих шаттлы и аутпосты от атакующих. Энергопотребление зависит от размера шаттла."
+	description = "Технология отражающих щитов, защищающих шаттлы от атакующих. Энергопотребление зависит от размера шаттла."
 	prereq_ids = list(TECHWEB_NODE_SHIP_COMBAT)
 	design_ids = list(
 		"ship_shield_generator",
-		"outpost_shield_generator", // player outposts (see player_outposts/outpost_shield.dm)
 	)
 	research_costs = list(TECHWEB_POINT_TYPE_GENERIC = TECHWEB_TIER_3_POINTS)
 
