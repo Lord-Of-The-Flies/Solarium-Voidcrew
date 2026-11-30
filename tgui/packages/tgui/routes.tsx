@@ -57,10 +57,28 @@ function RefreshingWindow() {
   );
 }
 
+// Embedded skin controls must never mount Window, including during a refresh:
+// Window restores popup geometry (400x600) onto Byond.windowId.
+function EmbeddedLobbyLoading() {
+  return (
+    <div style={{ position: 'absolute', inset: 0, background: '#0b0b0e', color: '#80ffbf' }}>
+      <LoadingScreen />
+    </div>
+  );
+}
+
 // Get the component for the current route
 export function getRoutedComponent() {
   const { suspended, config } = useBackend();
   const { kitchenSink = false } = useDebug();
+  const embeddedLobby =
+    config?.interface?.name === 'LobbyTerminal' ||
+    Byond.windowId === 'lobby_browser' ||
+    Byond.windowId === 'mapwindow.lobby_browser';
+
+  if (embeddedLobby && (suspended || config?.refreshing || !config?.interface?.name)) {
+    return EmbeddedLobbyLoading;
+  }
 
   if (suspended) {
     return SuspendedWindow;
