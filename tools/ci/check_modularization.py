@@ -6,8 +6,8 @@ on GitHub's PR merge commit). Only committed changes are inspected.
 
 New DM, TGUI, map and asset files belong in the existing modular directories.
 Upstream source changes need an inline/preceding VOIDCREW EDIT, SOL EDIT or
-SOLARIUM EDIT comment, or a
-matching START/END block. An unpaired opening never exempts the rest of a file.
+SOLARIUM EDIT comment, or a matching START/END block. An unpaired opening never
+exempts the rest of a file.
 Removing marked fork code and moving code into modular files are permitted.
 This checks placement/annotation, not whether an override could replace a hook.
 """

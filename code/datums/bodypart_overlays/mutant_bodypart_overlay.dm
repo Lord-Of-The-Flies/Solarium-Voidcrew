@@ -157,10 +157,10 @@
 	var/static/list/state_cache = list()
 #endif
 // SOLARIUM EDIT END
-	var/list/cached_states = state_cache[sprite_datum.icon]
+	var/list/cached_states = state_cache[sprite_datum.icon] // SOLARIUM EDIT: use the ERP cache or the standalone cache selected above.
 	if (!islist(cached_states))
 		cached_states = icon_states(new /icon(sprite_datum.icon))
-		state_cache[sprite_datum.icon] = cached_states
+		state_cache[sprite_datum.icon] = cached_states // SOLARIUM EDIT: fill the cache selected for this build.
 	return cached_states
 
 /// ERP port: builds the icon state the same way get_image() does, before any color layer suffix
