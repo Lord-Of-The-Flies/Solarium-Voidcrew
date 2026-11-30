@@ -1614,15 +1614,15 @@
   "preflight_note": "Initial patch checks against base_head only. Clean application is not proof of dependencies or behavior. Pending entries have not been skipped.",
   "validation": {
     "status": "passed_with_existing_limits",
-    "validated_head": "660d431f3345d85b16bfc63eaa16638164a90885",
+    "validated_head": "a7a7e61aad4d3386b65582977a15c7041cbc7b88",
     "game_build": {
       "status": "passed",
-      "log": "upstream-selected-final-build-checked.local.log",
+      "log": "upstream-additional-three-build.local.log",
       "result": "BYOND 516.1659 with ASTRAMILITARUM and HORUSHERESY: 0 errors, 3 direct-build warnings"
     },
     "client_build": {
       "status": "passed",
-      "log": "upstream-selected-final-ui.local.log",
+      "log": "upstream-additional-three-ui.local.log",
       "result": "Rspack build succeeded after frozen-lockfile dependency installation"
     },
     "python_tests": {
@@ -1712,6 +1712,18 @@
         "SQL/migrations/voidcrew_round_metrics.sql",
         "SQL/migrations/voidcrew_ship_saves.sql"
       ]
+    },
+    "additional_discord_checks": {
+      "status": "passed",
+      "offline_cases": 6,
+      "network_requests_sent": 0,
+      "script": ".vscode/validate-discord-workflow.local.py",
+      "screenshot": ".vscode/pr522-preview/public/solarium-lobby-discord.png"
+    },
+    "discord_setup": {
+      "status": "requires_repository_secret_and_workflow_publication",
+      "repository": "SOLARIS-Collective/Solarium-Voidcrew",
+      "secret_name": "DISCORD_PR_GITHUB_WEBHOOK_URL"
     }
   },
   "port_status": "complete",
@@ -1720,5 +1732,27 @@
     "already_present_with_local_changes": 31,
     "already_present_exact_patch": 50,
     "applied": 90
-  }
+  },
+  "additional_requests": [
+    {
+      "pr": 594,
+      "sha": "9afdc8d53edc5622ef07a38cf35caea6c837d210",
+      "status": "applied_with_local_adaptation",
+      "local_commit": "a7a7e61aad4d3386b65582977a15c7041cbc7b88",
+      "reason": "Added Discord control to the existing Bezel, public invite eAvpD6a7av, conditional visibility via DISCORDURL. Did not import Menu.tsx or unselected redesign PR 587."
+    },
+    {
+      "pr": 427,
+      "sha": "1892500b6169f37737a170ee37533e9751b26443",
+      "status": "already_present_exact_patch",
+      "reason": "station.dm exactly matches both upstream copies 1892500b616 and 1d6a7643270: no BSA station goal, BSA cargo pack contains=null."
+    },
+    {
+      "pr": null,
+      "sha": "cbce912f52caa5dea6a66c5c9a5ab6e1c026bab7",
+      "status": "adapted_existing",
+      "local_commit": "a7a7e61aad4d3386b65582977a15c7041cbc7b88",
+      "reason": "Existing translated one-channel notification workflow retargeted to SOLARIS-Collective/Solarium-Voidcrew. Discord secret remains DISCORD_PR_GITHUB_WEBHOOK_URL; no secret stored or messages sent."
+    }
+  ]
 }
