@@ -160,7 +160,6 @@ const RewardLine = (props: { offer: Offer }) => {
         Оплата:{' '}
       </Box>
       {segments.map((segment, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: static, order-stable list
         <Box as="span" key={index}>
           {index > 0 && (
             <Box as="span" color="label">

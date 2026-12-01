@@ -8232,6 +8232,7 @@
 #include "voidcrew\modules\trade\outpost_elevator.dm"
 #include "voidcrew\modules\trade\outpost_ghost_teleport.dm"
 #include "voidcrew\modules\trade\outpost_hangar.dm"
+#include "voidcrew\modules\trade\outpost_orbit.dm" // SOL-EDIT
 #include "voidcrew\modules\trade\outpost_jukebox.dm"
 #include "voidcrew\modules\trade\outpost_missions.dm"
 #include "voidcrew\modules\trade\outpost_quests.dm"
