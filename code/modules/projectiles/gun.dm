@@ -36,10 +36,12 @@
 	/// whether a gun can be unsuppressed. for ballistics, also determines if it generates a suppressor overlay
 	var/can_unsuppress = TRUE
 	var/recoil = 0 //boom boom shake the room
+	// SOLARIUM EDIT START
 	/// Base recoil used by the classic shake_camera() effect. Kept separate from
 	/// gun_feel's directional kick so the one-handed +3 bonus does not inflate
 	/// the random screen shake. Null means "use recoil" outside the wield system.
 	var/recoil_shake = null
+	// SOLARIUM EDIT END
 	var/clumsy_check = TRUE
 	var/obj/item/ammo_casing/chambered = null
 	trigger_guard = TRIGGER_GUARD_NORMAL //trigger guard on the weapon, hulks can't fire them with their big meaty fingers
